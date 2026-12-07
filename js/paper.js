@@ -4,6 +4,7 @@
 // the plan and a section, and the way into "the site as it really was".
 import { app, $, t, h, download, store } from './app.js';
 import { showScreen } from './main.js';
+import { closePanel } from './panels.js';
 
 const pct = (x) => (x === null || x === undefined ? '—' : `${Math.round(x * 100)}`);
 
@@ -44,6 +45,7 @@ export function showPaper() {
 /** The 3D view of the site as it was made, cut by a plane the player moves. */
 function truthView() {
   showScreen('dig');
+  closePanel();
   const S = app.E.site(app.st);
   let at = Math.floor(S.ny / 2);
   app.view.setTruth(true, { axis: 'y', at });
