@@ -1,0 +1,19 @@
+{
+ "id": "./",
+ "name": "ArchaeoDig",
+ "short_name": "ArchaeoDig",
+ "description": "Uno scavo stratigrafico in voxel: scava, trova, documenta, costruisci la matrice di Harris.",
+ "lang": "it",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#2b2118",
+ "theme_color": "#2b2118",
+ "categories": ["games", "education"],
+ "icons": [
+  { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+  { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ]
+}

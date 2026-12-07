@@ -1,0 +1,92 @@
+{
+ "game": "archaeodig",
+ "stats": [
+  {
+   "id": "seasons",
+   "name": "Seasons dug"
+  },
+  {
+   "id": "finds",
+   "name": "Finds recovered"
+  },
+  {
+   "id": "best_score",
+   "name": "Best documentation score",
+   "kind": "best"
+  }
+ ],
+ "achievements": [
+  {
+   "id": "PRIMO_COLPO",
+   "title": "First stroke of the trowel",
+   "description": "Dig your first voxel.",
+   "icon": "icons/achievements/primo-colpo.png"
+  },
+  {
+   "id": "PRIMO_REPERTO",
+   "title": "The first find",
+   "description": "Find something.",
+   "icon": "icons/achievements/primo-reperto.png"
+  },
+  {
+   "id": "IN_POSTO",
+   "title": "In place",
+   "description": "Record and lift 10 finds in place.",
+   "icon": "icons/achievements/in-posto.png"
+  },
+  {
+   "id": "SETACCIO",
+   "title": "Eye on the sieve",
+   "description": "Find 10 finds in the sieve.",
+   "icon": "icons/achievements/setaccio.png"
+  },
+  {
+   "id": "PULITO",
+   "title": "Clean hands",
+   "description": "Dig 300 voxels in Recording mixing layers less than 5%.",
+   "icon": "icons/achievements/pulito.png"
+  },
+  {
+   "id": "MATRICE",
+   "title": "Harris would approve",
+   "description": "End a season with the matrix 80% right.",
+   "icon": "icons/achievements/matrice.png"
+  },
+  {
+   "id": "TPQ",
+   "title": "Terminus post quem",
+   "description": "Date a phase within its true dates.",
+   "icon": "icons/achievements/tpq.png"
+  },
+  {
+   "id": "RISPETTO",
+   "title": "With respect",
+   "description": "Record a burial and entrust it to the anthropologist.",
+   "icon": "icons/achievements/rispetto.png"
+  },
+  {
+   "id": "PRIMO_AUTORE",
+   "title": "First author",
+   "description": "In a shared dig, sign the report first.",
+   "icon": "icons/achievements/primo-autore.png"
+  },
+  {
+   "id": "OSM",
+   "title": "From the map",
+   "description": "Dig a site found on OpenStreetMap.",
+   "icon": "icons/achievements/osm.png"
+  },
+  {
+   "id": "TRE_SITI",
+   "title": "Three seasons",
+   "description": "Dig the terramara, Marzabotto and Bologna.",
+   "icon": "icons/achievements/tre-siti.png"
+  },
+  {
+   "id": "ARCHIVIO",
+   "title": "Archived",
+   "description": "Export the dig for Strata.",
+   "icon": "icons/achievements/archivio.png"
+  }
+ ]
+}

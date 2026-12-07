@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>ArchaeoDig</title>
+<meta name="description" content="Uno scavo stratigrafico in voxel: scava, trova, documenta le US, costruisci la matrice di Harris. Terramare, Marzabotto, Bologna medievale e i siti di OpenStreetMap; da soli o insieme.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#2b2118">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="js/wavedash.js"></script>
+<!-- Achievements: achievements.json, kept and reported by openachievements (vendor/openachievements). -->
+<script src="vendor/openachievements/openachievements.js"></script>
+<script>
+  // Before js/main.js: on Wavedash the library waits for the game's Wavedash.init() to read stats.
+  window.OpenAchievements && OpenAchievements.start({ manifest: 'achievements.json', wasm: 'vendor/openachievements/openachievements.wasm',
+    listTitle: 'Traguardi', unlockedText: 'Traguardo sbloccato', toastPosition: matchMedia('(max-width: 760px)').matches ? 'bottom' : 'top-right',
+    localize: (v) => (window.achText ? window.achText(v) : null) });
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+  <section id="title" class="screen">
+    <canvas id="title-scene" aria-hidden="true"></canvas>
+    <div class="title-wrap">
+      <div class="logo-card">
+        <p class="kicker">Open<span>Strata</span></p>
+        <h1 class="logo">Archaeo<span>Dig</span></h1>
+        <p class="tagline" data-t="ui.tagline"></p>
+      </div>
+      <div class="menu">
+        <button id="btn-new" class="primary big" data-t="ui.new"></button>
+        <button id="btn-resume" data-t="ui.resume" hidden></button>
+        <button id="btn-online" data-t="ui.online"></button>
+        <div class="row">
+          <button id="btn-ach" data-t="ui.achievements"></button>
+          <button id="btn-help" data-t="ui.help"></button>
+          <button id="btn-lang" data-t="ui.lang"></button>
+        </div>
+        <div class="install-slot" data-button="ghost"></div>
+      </div>
+      <p class="credits">Kenney · KayKit · OpenStreetMap · Strata · <a href="https://github.com/sirmmo/archaeodig">GPL-3.0</a></p>
+    </div>
+  </section>
+
+  <section id="setup" class="screen" hidden>
+    <header class="bar"><button class="ghost" data-back data-t="ui.back"></button><h2 data-t="ui.choose_site"></h2></header>
+    <div class="setup-body">
+      <div id="sites" class="cards"></div>
+      <details id="osm-box" class="osm">
+        <summary><span data-t="ui.osm_title"></span></summary>
+        <p class="note" data-t="ui.osm_note"></p>
+        <form id="osm-form" class="osm-search"><input id="osm-q" type="search" autocomplete="off"><button data-t="ui.osm_search_go"></button></form>
+        <p class="small" data-t="ui.osm_map"></p>
+        <canvas id="osm-map" width="640" height="320"></canvas>
+        <p id="osm-status" class="small"></p>
+        <div id="osm-results" class="osm-results"></div>
+        <p class="attr" data-t="ui.osm_attr"></p>
+      </details>
+      <h2 class="sub" data-t="ui.choose_mode"></h2>
+      <div id="presets" class="presets"></div>
+      <details id="toggles-box" class="toggles">
+        <summary data-t="ui.customize"></summary>
+        <div id="toggles"></div>
+      </details>
+      <div class="go-row">
+        <label class="seed"><span data-t="ui.seed"></span><input id="seed" autocomplete="off" spellcheck="false"><button id="reseed" type="button" class="ghost" data-t="ui.reseed"></button></label>
+        <button id="btn-start" class="primary big" data-t="ui.start"></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="online" class="screen" hidden>
+    <header class="bar"><button class="ghost" data-back data-t="ui.back"></button><h2 data-t="ui.online_title"></h2></header>
+    <div class="setup-body narrow">
+      <p class="note" data-t="ui.online_note"></p>
+      <label class="field"><span data-t="ui.online_name"></span><input id="on-name" maxlength="24" autocomplete="nickname"></label>
+      <div class="online-row">
+        <button id="on-host" class="primary" data-t="ui.online_host"></button>
+        <span class="or">·</span>
+        <input id="on-code" maxlength="5" autocapitalize="characters" spellcheck="false" placeholder="K7Q2M">
+        <button id="on-join" data-t="ui.online_join"></button>
+      </div>
+      <p id="on-status" class="small"></p>
+    </div>
+  </section>
+
+  <section id="dig" class="screen" hidden>
+    <canvas id="scene"></canvas>
+    <div id="hud">
+      <div class="hud-top">
+        <button id="site-chip" class="chip site-chip"><b id="site-name"></b><small id="site-fiction" data-t="ui.fictional"></small></button>
+        <div class="hud-right">
+          <span id="clock" class="chip"></span>
+          <span id="live-score" class="chip score" hidden></span>
+          <span id="room-chip" class="chip" hidden></span>
+          <button id="btn-menu" class="chip icon" aria-label="Menu">☰</button>
+        </div>
+      </div>
+      <div id="hint" class="hint" hidden></div>
+      <div id="toast" class="toast" hidden></div>
+      <div id="hover" class="hover" hidden></div>
+      <div id="finds-pop" class="find-pop" hidden></div>
+      <div id="burial-box" class="burial" hidden></div>
+      <div class="hud-bottom">
+        <div id="tools" class="tools"></div>
+        <div id="us-chip-row" class="us-row">
+          <button id="btn-new-us" class="pill" data-t="ui.new_us"></button>
+          <label class="pill active-us"><span data-t="ui.active_us"></span><select id="active-us"></select></label>
+          <button id="btn-sieve" class="pill" hidden></button>
+        </div>
+        <nav id="tabs" class="tabs"></nav>
+      </div>
+    </div>
+    <aside id="drawer" class="drawer" hidden>
+      <header><h3 id="drawer-title"></h3><button class="ghost icon" id="drawer-close" aria-label="Chiudi">✕</button></header>
+      <div id="drawer-body"></div>
+    </aside>
+  </section>
+
+  <section id="paper" class="screen paper" hidden>
+    <div class="paper-wrap">
+      <div class="paper-tools">
+        <button class="ghost" id="paper-back" data-t="ui.close"></button>
+        <button id="paper-md" data-t="ui.export_report_md"></button>
+        <button id="paper-html" data-t="ui.export_report_html"></button>
+        <button id="paper-truth" data-t="ui.truth"></button>
+      </div>
+      <article id="paper-body"></article>
+    </div>
+  </section>
+
+  <dialog id="dialog"><form method="dialog"><div id="dialog-body"></div><menu><button value="cancel" class="ghost" data-t="ui.cancel"></button><button value="ok" class="primary" data-t="ui.ok"></button></menu></form></dialog>
+  <div id="loading" class="loading" hidden><div class="spinner"></div><p data-t="ui.loading"></p></div>
+</main>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+<script type="module" src="js/install.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
