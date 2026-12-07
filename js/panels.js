@@ -156,13 +156,13 @@ const RENDER = {
     const rec = app.E.record(st, { lang: app.lang });
     const axis = focus?.axis || 'x';
     const len = axis === 'x' ? S.ny : S.nx;
-    const at = focus?.at ?? Math.floor(len / 2);
-    const slider = h('input', { type: 'range', min: 0, max: len - 1, value: at, oninput: (e) => { focus = { axis, at: Number(e.target.value) }; sec.innerHTML = app.E.D.sectionSvg(app.E.G === undefined ? null : app.E.G, st, rec, { axis, at: Number(e.target.value), px: 8 }); } });
+    const at = focus?.at ?? app.E.D.bestSection(app.E.G, st, axis);
+    const slider = h('input', { type: 'range', min: 0, max: len - 1, value: at, oninput: (e) => { focus = { axis, at: Number(e.target.value) }; sec.innerHTML = app.E.D.sectionSvg(app.E.G, st, rec, { axis, at: Number(e.target.value), px: 8 }); } });
     const sec = h('div', { class: 'svgbox', html: app.E.D.sectionSvg(app.E.G, st, rec, { axis, at, px: 8 }) });
     return [
       h('h4', {}, t('ui.drawings_plan')), h('div', { class: 'svgbox', html: app.E.D.planSvg(app.E.G, st, rec, { px: 8 }) }),
       h('h4', {}, t('ui.drawings_section')),
-      h('div', { class: 'toggle-line' }, h('button', { 'aria-pressed': String(axis === 'x'), onclick: () => { focus = { axis: 'x', at: Math.floor(S.ny / 2) }; refreshPanel(); } }, t('ui.drawings_we')), h('button', { 'aria-pressed': String(axis === 'y'), onclick: () => { focus = { axis: 'y', at: Math.floor(S.nx / 2) }; refreshPanel(); } }, t('ui.drawings_sn')), slider),
+      h('div', { class: 'toggle-line' }, h('button', { 'aria-pressed': String(axis === 'x'), onclick: () => { focus = { axis: 'x', at: app.E.D.bestSection(app.E.G, st, 'x') }; refreshPanel(); } }, t('ui.drawings_we')), h('button', { 'aria-pressed': String(axis === 'y'), onclick: () => { focus = { axis: 'y', at: app.E.D.bestSection(app.E.G, st, 'y') }; refreshPanel(); } }, t('ui.drawings_sn')), slider),
       sec,
     ];
   },
@@ -248,7 +248,7 @@ function sheet(u) {
   const samples = st.samples.filter((x) => x.us === u.n);
   const T = st.toggles;
   return h('div', { class: 'sheet' },
-    h('h4', {}, t('ui.sheet', { n: u.n }), h('small', {}, st.players[u.sheetBy ?? u.by]?.name ? t('ui.sheet_by', { who: st.players[u.sheetBy ?? u.by].name }) : '')),
+    h('h4', {}, t('ui.sheet', { n: u.n }), h('small', {}, st.shared && st.players[u.sheetBy ?? u.by]?.name ? t('ui.sheet_by', { who: st.players[u.sheetBy ?? u.by].name }) : '')),
     !neg && rgb ? h('div', { class: 'sample-swatch' }, h('i', { style: { background: hex(rgb) } }), t('ui.sheet_sample')) : null,
     h('label', {}, t('ui.sheet_kind'), sel('kind', KINDS, 'kind')),
     !neg ? h('label', {}, t('ui.sheet_colour'), colourPicker(s.colour, (v) => set('colour', v))) : null,

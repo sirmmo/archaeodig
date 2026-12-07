@@ -118,10 +118,12 @@ export function planSvg(G, st, rec, opts = {}) {
   const W = S.nx * px; const H = S.ny * px;
   const per = footprints(G, st, !!opts.truth);
   const parts = [];
-  const order = [...per].sort((a, b) => (opts.truth ? a[0] - b[0] : 0));
+  // Highest first, so what lies deeper (pits, walls, the features) is drawn over the layers above it.
+  const ctxOf = (k) => rec.contexts.find((c) => c.n === k);
+  const order = [...per].filter(([k]) => ctxOf(k)).sort((a, b) => (ctxOf(b[0]).top ?? 0) - (ctxOf(a[0]).top ?? 0) || a[0] - b[0]);
+  const area = (S.nx * S.ny);
   for (const [k, cells] of order) {
-    const ctx = rec.contexts.find((c) => c.n === k);
-    if (!ctx) continue;
+    const ctx = ctxOf(k);
     const t = opts.truth ? k : ctx.truth;
     const unit = S.units[t];
     const soil = unit && G.soils[unit.soil];
@@ -129,8 +131,10 @@ export function planSvg(G, st, rec, opts = {}) {
     const polys = polygons(outline([...cells], S.nx));
     for (const p of polys) {
       const d = p.map((ring) => `M${ring.map(([x, y]) => `${x * px},${H - y * px}`).join('L')}Z`).join('');
-      parts.push(`<path d="${d}" fill="${fill}" fill-opacity="0.55" fill-rule="evenodd" stroke="#2a2018" stroke-width="1.5"/>`);
+      const wide = cells.size > area * 0.25;
+      parts.push(`<path d="${d}" fill="${fill}" fill-opacity="${wide ? 0.18 : 0.6}" fill-rule="evenodd" stroke="#2a2018" stroke-width="${wide ? 0.8 : 1.5}"${wide ? ' stroke-dasharray="3 2"' : ''}/>`);
     }
+    if (cells.size < 6) continue;   // too small to letter
     let sx = 0; let sy = 0;
     for (const c of cells) { sx += c % S.nx; sy += Math.floor(c / S.nx); }
     parts.push(`<text x="${((sx / cells.size) + 0.5) * px}" y="${H - ((sy / cells.size) + 0.5) * px}" font-size="${Math.max(10, px)}" text-anchor="middle" dominant-baseline="middle" font-family="Courier Prime, monospace" fill="#1d150f" stroke="#fffaf0" stroke-width="3" paint-order="stroke">${esc(k)}</text>`);
@@ -143,11 +147,11 @@ export function planSvg(G, st, rec, opts = {}) {
   const step = Math.round(1 / S.voxel);
   for (let x = 0; x <= S.nx; x += step) grid.push(`<line x1="${x * px}" y1="0" x2="${x * px}" y2="${H}"/>`);
   for (let y = 0; y <= S.ny; y += step) grid.push(`<line x1="0" y1="${H - y * px}" x2="${W}" y2="${H - y * px}"/>`);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 ${W + 60} ${H + 70}" width="${W + 60}" height="${H + 70}" font-family="Courier Prime, monospace">
-<rect x="-30" y="-30" width="${W + 60}" height="${H + 70}" fill="#fbf6ea"/>
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 ${W + 60} ${H + 75}" width="${W + 60}" height="${H + 75}" font-family="Courier Prime, monospace">
+<rect x="-30" y="-30" width="${W + 60}" height="${H + 75}" fill="#fbf6ea"/>
 <g stroke="#d9cdb4" stroke-width="0.6">${grid.join('')}</g>
 ${parts.join('\n')}
-<g font-size="12" fill="#3a2a1a"><text x="0" y="${H + 22}">${esc(rec.site.name)} — ${opts.truth ? 'ground truth' : 'pianta composita / composite plan'}</text><text x="${W}" y="${H + 22}" text-anchor="end">1 m grid · N ↑</text></g>
+<g font-size="12" fill="#3a2a1a"><text x="0" y="${H + 20}">${esc(rec.site.name)} — ${opts.truth ? 'ground truth' : 'pianta composita / composite plan'}</text><text x="0" y="${H + 35}">1 m · N ↑</text></g>
 </svg>`;
 }
 
@@ -161,7 +165,9 @@ export function sectionSvg(G, st, rec, opts = {}) {
   const S = rt.S;
   const axis = opts.axis || 'x';
   const len = axis === 'x' ? S.nx : S.ny;
-  const at = Math.max(0, Math.min((axis === 'x' ? S.ny : S.nx) - 1, opts.at ?? Math.floor((axis === 'x' ? S.ny : S.nx) / 2)));
+  const across = axis === 'x' ? S.ny : S.nx;
+  let at = Math.max(0, Math.min(across - 1, opts.at ?? Math.floor(across / 2)));
+  if (opts.at === undefined && !opts.truth) at = bestSection(G, st, axis);
   const px = opts.px || 12;
   const truth = !!opts.truth;
   const idx = (u, z) => (axis === 'x' ? u + S.nx * (at + S.ny * z) : at + S.nx * (u + S.ny * z));
@@ -215,6 +221,25 @@ ${text.join('\n')}
 <g stroke="#3a2a1a" fill="#3a2a1a" font-size="11">${scale.join('')}</g>
 <text x="0" y="-8" font-size="12" fill="#3a2a1a">${esc(rec.site.name)} — ${truth ? 'ground truth' : 'sezione / section'} ${axis === 'x' ? 'W–E' : 'S–N'} @ ${(at * v).toFixed(2)} m</text>
 </svg>`;
+}
+
+/** The section line with the most trench wall to see: the line beside the most dug voxels. */
+export function bestSection(G, st, axis = 'x') {
+  const rt = runtime(G, st);
+  const S = rt.S;
+  const across = axis === 'x' ? S.ny : S.nx;
+  const len = axis === 'x' ? S.nx : S.ny;
+  let best = -1; let at = Math.floor(across / 2);
+  for (let a = 1; a < across - 1; a++) {
+    let n = 0;
+    for (let u = 0; u < len; u++) for (let z = 0; z < S.nz; z++) {
+      const i = axis === 'x' ? u + S.nx * (a + S.ny * z) : a + S.nx * (u + S.ny * z);
+      const j = axis === 'x' ? u + S.nx * (a - 1 + S.ny * z) : a - 1 + S.nx * (u + S.ny * z);
+      if (solidAt(rt, i) && rt.dug[j]) n++;
+    }
+    if (n > best) { best = n; at = a; }
+  }
+  return at;
 }
 
 /** The Harris matrix of a record as SVG: transitive reduction, rows from the top. Optional `judged` colours edges right/wrong. */

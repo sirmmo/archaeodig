@@ -178,6 +178,11 @@ install_note = "To play offline too"
 loading = "Preparing the dig…"
 help = "How to play"
 help_text = "Drag to orbit the trench, wheel or two fingers to come closer, right button or two fingers to move. Tap the ground to dig with the chosen tool. The mattock is fast but destroys; the trowel follows the layer; the brush loses nothing. Every layer is an SU (US in Italian): open it, dig only that, describe it. Dig across a boundary and the soil mixes and information is lost: that is the lesson of stratigraphic excavation. The exports for Strata show you where your matrix contradicts itself."
+part_boundary = "boundaries"
+part_recording = "SU sheets"
+part_matrix = "matrix"
+part_dating = "dating"
+part_finds = "finds"
 day = "Day"
 
 [kind]

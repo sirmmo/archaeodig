@@ -386,9 +386,19 @@ export function collection(rec, opts = {}) {
   const base = opts.wk || {};
   const sid = slug(rec.site.id);
   const fmt = (y) => (y < 0 ? `${-y} BC` : `AD ${y}`);
+  // Finds without tags of their own (bones, seeds, charcoal, tiles) take the dig's usual culture and
+  // place, and a kind and material from their category.
+  const usual = (k) => { const n = {}; for (const f of rec.finds) if (f.wk?.[k]) n[f.wk[k]] = (n[f.wk[k]] || 0) + 1; return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0]; };
+  const site = { culture: usual('culture'), place: usual('place') };
+  const byCategory = {
+    bone: { type: 'naturalia', material: 'ivory', subject: 'nature' }, seed: { type: 'naturalia', material: 'natural', subject: 'nature' },
+    charcoal: { type: 'naturalia', material: 'natural', subject: 'nature' }, shell: { type: 'naturalia', material: 'natural', subject: 'nature' },
+    tile: { type: 'ceramic', material: 'clay' }, pottery: { type: 'ceramic', material: 'clay' }, coin: { type: 'coin', material: 'bronze', subject: 'power' },
+    metal: { type: 'metalwork', material: 'iron' }, glass: { type: 'ceramic', material: 'glass' }, flint: { type: 'scientific', material: 'stone' }, stone: { type: 'sculpture', material: 'stone' },
+  };
   const works = rec.finds.filter((f) => !f.human).map((f) => {
     const year = Math.round((f.from + f.to) / 2);
-    const wk = { era: eraOf(year), subject: 'everyday', ...base, ...(f.wk || {}) };
+    const wk = { era: eraOf(year), subject: 'everyday', ...base, ...(f.wk ? {} : { ...Object.fromEntries(Object.entries(site).filter(([, v]) => v)), ...(byCategory[f.category] || {}) }), ...(f.wk || {}) };
     const ctx = rec.contexts.find((c) => c.id === f.us);
     return {
       id: `dig-${sid}-${f.id}`.slice(0, 64), title: `${f.name}${f.us ? `, US ${f.us}` : ''}`, maker: 'unknown', date: `c. ${fmt(f.from)} – ${fmt(f.to)}`,

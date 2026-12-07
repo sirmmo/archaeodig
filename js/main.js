@@ -422,13 +422,13 @@ export async function showFind(entry) {
   const d = G.finds[entry.type];
   const box = $('#finds-pop');
   const img = entry.human ? null : await thumb(entry.type);
-  box.replaceChildren(
+  box.replaceChildren(...[
     h('span', { class: 'found' }, entry.human ? t('ui.burial_done') : t('ui.found')),
     img ? h('img', { src: img, alt: '' }) : null,
     h('b', {}, named(d.name)),
     h('div', {}, years(d.from, d.to)),
     h('div', { class: 'meta' }, [entry.us ? `US ${entry.us}` : '', entry.how === 'sieve' ? t('ui.from_sieve') : entry.how === 'documented' ? t('ui.documented') : t('ui.in_situ'), entry.damaged ? t('ui.damaged') : ''].filter(Boolean).join(' · ')),
-    entry.coords ? h('div', { class: 'meta' }, t('ui.coords', { x: entry.coords[0], y: entry.coords[1], z: entry.coords[2] })) : null);
+    entry.coords ? h('div', { class: 'meta' }, t('ui.coords', { x: entry.coords[0], y: entry.coords[1], z: entry.coords[2] })) : null].filter(Boolean));
   box.hidden = false;
   box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
   clearTimeout(popTimer);

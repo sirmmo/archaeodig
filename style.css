@@ -247,3 +247,4 @@ dialog menu { display: flex; gap: 0.5rem; justify-content: flex-end; padding: 0;
   .matrix-form { grid-template-columns: 1fr 1fr; }
   .exports { grid-template-columns: 1fr; }
 }
+@media (hover: none) { .hover { display: none !important; } }

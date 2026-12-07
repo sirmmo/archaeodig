@@ -109,7 +109,7 @@ export function paperHtml(G, st, opts = {}) {
     if (s.svg === 'matrix') { h += `<figure>${matrixSvg(rec, { judged: p.score.matrix?.judged })}<figcaption>Fig. ${figs.length + 1}</figcaption></figure>`; figs.push('matrix'); }
     return h;
   }).join('\n');
-  const sec = sectionSvg(G, st, rec, { axis: 'x', at: Math.floor(S.ny / 2), px: 8 });
+  const sec = sectionSvg(G, st, rec, { axis: 'x', px: 8 });
   const plan = planSvg(G, st, rec, { px: 8 });
   return `<!doctype html><html lang="${p.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${p.title}</title>
 <style>body{font-family:Newsreader,Georgia,serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1d150f;background:#fbf6ea;line-height:1.5}h1{font-size:1.7rem;line-height:1.2}h2{font-size:1.2rem;border-bottom:1px solid #c9b99a;margin-top:2rem}figure{margin:1rem 0;overflow-x:auto}svg{max-width:100%;height:auto}.authors{font-style:italic}</style></head>

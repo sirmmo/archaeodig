@@ -17,7 +17,7 @@ export function showPaper() {
   const sc = p.score;
   const card = h('div', { class: 'scorecard' },
     h('div', { class: 'total' }, h('b', {}, sc.total), t('ui.score')),
-    ...Object.entries(sc.parts).filter(([, v]) => v !== null).map(([k, v]) => h('div', {}, h('b', {}, pct(v)), k)));
+    ...Object.entries(sc.parts).filter(([, v]) => v !== null).map(([k, v]) => h('div', {}, h('b', {}, pct(v)), t(`ui.part_${k}`))));
   const authors = h('p', { class: 'authors' }, p.order.authors.map((a, i) => [i ? ', ' : '', h('b', {}, a.name)]).flat(), p.order.etAl.length ? [p.order.authors.length ? ', ' : '', 'et al.'] : '');
   const parts = [h('h1', {}, p.title), authors, card];
   for (const s of p.sections) {
@@ -26,10 +26,10 @@ export function showPaper() {
   }
   parts.push(h('h2', {}, app.lang === 'it' ? 'Tavole' : 'Plates'),
     h('figure', { html: E.D.planSvg(E.G, st, rec, { px: 7 }) }),
-    h('figure', { html: E.D.sectionSvg(E.G, st, rec, { axis: 'x', at: Math.floor(S.ny / 2), px: 7 }) }));
+    h('figure', { html: E.D.sectionSvg(E.G, st, rec, { axis: 'x', px: 7 }) }));
   if (st.toggles.truth_reveal !== false) {
     const truth = E.record(st, { lang: app.lang, truth: true });
-    parts.push(h('h2', {}, t('ui.truth')), h('figure', { html: E.D.sectionSvg(E.G, st, truth, { axis: 'x', at: Math.floor(S.ny / 2), px: 7, truth: true }) }));
+    parts.push(h('h2', {}, t('ui.truth')), h('figure', { html: E.D.sectionSvg(E.G, st, truth, { axis: 'x', at: E.D.bestSection(E.G, st, 'x'), px: 7, truth: true }) }));
   }
   body.replaceChildren(...parts);
   $('#paper-back').onclick = () => { showScreen('dig'); app.view.setTruth(false); };
@@ -47,7 +47,7 @@ function truthView() {
   const S = app.E.site(app.st);
   let at = Math.floor(S.ny / 2);
   app.view.setTruth(true, { axis: 'y', at });
-  app.view.view({ pitch: 0.35, yaw: 0.0 });
+  app.view.view({ pitch: 0.3, yaw: Math.PI });   // from the north, facing the cut
   const box = $('#hint');
   const slider = h('input', { type: 'range', min: 0, max: S.ny - 1, value: at, oninput: (e) => { at = Number(e.target.value); app.view.setTruth(true, { axis: 'y', at }); } });
   box.replaceChildren(h('b', {}, t('ui.truth')), h('span', { class: 'truthbar' }, t('ui.truth_slice'), slider), h('button', { onclick: () => { box.hidden = true; app.view.setTruth(false); } }, t('ui.close')));

@@ -15,7 +15,7 @@ async function open(width, height, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: opts.scale || 1, locale: 'it-IT', hasTouch: !!opts.phone, isMobile: !!opts.phone });
   const page = await ctx.newPage();
   await page.goto(base, { waitUntil: 'load' });
-  await page.waitForFunction(() => window.__archaeodig, null, { timeout: 60000 });
+  await page.waitForFunction(() => window.__archaeodig, null, { timeout: 240000 });
   await page.waitForTimeout(1500);
   return page;
 }

@@ -144,7 +144,7 @@ export function layout(succ) {
       index();
     }
   }
-  return { rows: rows.map((r) => r || []), row, pos };
+  return { rows: Array.from(rows, (r) => r || []), row, pos };
 }
 
 /**

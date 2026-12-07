@@ -815,8 +815,8 @@ export function generateSite(G, siteId, seed, opts = {}) {
       const u = newUnit('deposit', o.soil || 'topsoil', { verb: 'topsoil', interp: 'topsoil' });
       // A ploughed field is about level: the ploughsoil fills to a level, at least a voxel thick everywhere.
       const t = num(r, o.thick, 2);
-      const lv = levelOf(null) + t;
-      const cells = deposit(u, o.soil || 'topsoil', (x, y) => Math.max(S.top[col(x, y)] + 1, lv + (noise(nseed + u.id, x, y, 14) > 0.75 ? 1 : 0)), null, { over: true, level: true });
+      const lv = levelOf(null, 0.85) + t;
+      const cells = deposit(u, o.soil || 'topsoil', (x, y) => Math.max(S.top[col(x, y)] + 1, lv), null, { over: true, level: true });
       u.topsoil = true;
       scatterFinds(u.id, cells, o.finds);
     },
@@ -845,7 +845,7 @@ export function generateSite(G, siteId, seed, opts = {}) {
     if (area === 'west') return (x, y) => x < nx * 0.5;
     return null;
   }
-  function levelOf(mask) {
+  function levelOf(mask, q = 0.35) {
     const hs = [];
     for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
       if (mask && !mask(x, y)) continue;
@@ -853,7 +853,7 @@ export function generateSite(G, siteId, seed, opts = {}) {
       hs.push(S.top[col(x, y)]);
     }
     hs.sort((a, b) => a - b);
-    return hs.length ? hs[Math.floor(hs.length * 0.35)] : 0;
+    return hs.length ? hs[Math.min(hs.length - 1, Math.floor(hs.length * q))] : 0;
   }
   /** A burial at the bottom of a cut: the remains (one find spread along a line) and grave goods beside. */
   function burial(cu, bottom, goods, a, b) {

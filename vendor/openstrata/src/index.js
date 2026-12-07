@@ -63,8 +63,8 @@ export function createEngine(G) {
         [`${base}-finds.csv`]: X.findsCsv(rec),
         [`${base}-plans.geojson`]: JSON.stringify(D.plansGeojson(G, st, rec, { truth: opts.truth }), null, 1),
         [`${base}-plan.svg`]: D.planSvg(G, st, rec, { truth: opts.truth }),
-        [`${base}-section-we.svg`]: D.sectionSvg(G, st, rec, { axis: 'x', at: Math.floor(S.ny / 2), truth: opts.truth }),
-        [`${base}-section-sn.svg`]: D.sectionSvg(G, st, rec, { axis: 'y', at: Math.floor(S.nx / 2), truth: opts.truth }),
+        [`${base}-section-we.svg`]: D.sectionSvg(G, st, rec, { axis: 'x', truth: opts.truth, ...(opts.truth ? { at: Math.floor(S.ny / 2) } : {}) }),
+        [`${base}-section-sn.svg`]: D.sectionSvg(G, st, rec, { axis: 'y', truth: opts.truth, ...(opts.truth ? { at: Math.floor(S.nx / 2) } : {}) }),
         [`${base}-matrix.svg`]: D.matrixSvg(rec),
         [`${base}.strata.json`]: JSON.stringify(X.strataBundle(rec, { built: opts.built })),
       };
