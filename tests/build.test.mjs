@@ -44,5 +44,5 @@ test('the manifest, the achievements and their texts agree with the files', () =
   const it = readFileSync(`${root}game/i18n/it.toml`, 'utf8');
   for (const a of ach.achievements) { assert.ok(existsSync(join(root, a.icon)), a.icon); assert.ok(it.includes(`[ach.${a.id}]`), a.id); }
   const toml = readFileSync(`${root}wavedash.toml`, 'utf8');
-  assert.match(toml, /game_id = ""/);
+  assert.match(toml, /^game_id = "[^"]*"$/m);
 });

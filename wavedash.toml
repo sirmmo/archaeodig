@@ -3,6 +3,6 @@
 # `wavedash project create --title "ArchaeoDig" --team-id <TEAM_ID>` (empty until the project exists).
 # WAVEDASH_GAME_ID overrides it (the CLI reads it); tools/wavedash.sh also takes WAVEDASH_GAME_ID_ARCHAEODIG
 # (in CI, the repository variable of that name), so the id need not be committed.
-game_id = ""
+game_id = "j979vz4hwanjb8bxngrwvjny798knmdh"
 upload_dir = "_wavedash"
 entrypoint = "index.html"
