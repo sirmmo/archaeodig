@@ -1,0 +1,31 @@
+# An Egyptian desert-edge site: an Old Kingdom mastaba of mudbrick over its burial shaft, a small
+# settlement with bakeries beside it, mudbrick melting in the First Intermediate Period, wind-blown
+# sand, Middle Kingdom shaft burials, Late Period pits, sebakh diggers taking the mudbrick for
+# fertiliser, and the sand again. An imaginative, generic reconstruction of the kind of deposits
+# Egyptian sites have (sand and Nile silt, mudbrick, tombs and shafts): not any site's real one.
+site egypt
+    size 48 48 28
+    natural soil=limestone-bedrock thick=4 noise=1
+    natural soil=desert-sand thick=3 noise=1
+
+    phase oldkingdom from=-2686 to=-2160
+    mastaba size=14..16,10..11 wall=mudbrick height=6 shaft=10 shaft_r=1.5 fill=shaft-fill goods=egypt-tomb:0.4
+    building size=9..10,7..8 wall=mudbrick width=2 height=3 floor=beaten-floor door=2 unit=house where=outside
+    hearth n=1 r=1.5
+    occupation soil=occupation steps=10 scale=0.8 max=2 finds=egypt-settlement:0.04
+    dump soil=ash-lens n=1 r=4 height=2 finds=egypt-settlement:0.04
+
+    phase fip from=-2160 to=-2055
+    collapse of=mudbrick soil=mudbrick-melt reach=4 thick=2 keep=2
+    sand soil=desert-sand thick=2
+
+    phase mk from=-2055 to=-1650
+    graves n=2 size=6,3 depth=6 fill=shaft-fill goods=egypt-tomb:0.3 where=any
+
+    phase late from=-664 to=-30
+    pits n=2 r=2..3 depth=3 fill=pit-fill kind=pit finds=egypt-settlement:0.05
+    robbing of=mudbrick fill=desert-sand share=0.4
+
+    phase modern from=1800 to=2020
+    sand soil=desert-sand thick=2
+end

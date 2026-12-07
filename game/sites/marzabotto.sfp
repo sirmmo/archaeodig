@@ -1,0 +1,37 @@
+# Kainua (Marzabotto), the Etruscan city of the Reno valley: a corner of one of its blocks. Huts of
+# the first settlement, then the planned city of the late 6th century BC (streets in a grid,
+# houses on footings of river pebbles with walls of raw earth, wells, workshops), its decline and
+# the Gallic presence of the 4th century, and a Roman farm on the ruins. A fictional
+# reconstruction inspired by the site (see DATA.md).
+site marzabotto
+    size 48 48 26
+    natural soil=gravel-natural thick=4 noise=1
+    natural soil=clay-natural thick=4 noise=1
+
+    phase archaic from=-575 to=-500
+    postholes n=8 r=1.3 depth=3 pipe=post-pipe packing=packing unit=house
+    occupation soil=occupation steps=6 scale=0.6 max=1 finds=etruscan-domestic:0.02
+    use rubbish-pit
+
+    phase city from=-500 to=-375
+    town block=18,14 street=4 wall=pebble-foundation height=2 foundation=1 floor=beaten-floor width=2 unit=house well=yes well_chance=0.6 well_lining=pebble-foundation well_fill=well-fill finds=etruscan-domestic:0.05
+    hearth n=2 r=1.6
+    occupation soil=occupation steps=12 scale=1.0 max=2 finds=etruscan-domestic:0.035
+    pits n=1 r=2..3 depth=3 fill=pit-fill-ashy,pit-fill kind=pit finds=etruscan-domestic:0.07 where=outside
+
+    phase decline from=-375 to=-350
+    layer soil=tile-collapse thick=1 area=inside finds=etruscan-domestic:0.02
+    collapse of=stone soil=pise-collapse reach=3 thick=2 keep=1
+
+    phase gallic from=-350 to=-250
+    graves n=2 size=7,3 depth=4 fill=grave-fill goods=gallic:0.4 where=any
+    pits n=1 r=2..3 depth=3 fill=pit-fill kind=pit finds=gallic:0.06
+
+    phase roman from=-100 to=100
+    robbing of=stone fill=robber-fill finds=roman:0.03 share=0.5
+    layer soil=villa-occupation thick=1 finds=roman:0.02
+
+    phase modern from=1900 to=2020
+    erode depth=1
+    topsoil soil=topsoil thick=2 finds=modern:0.004
+end

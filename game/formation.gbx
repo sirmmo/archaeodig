@@ -1,0 +1,56 @@
+# GlassBox rules for a site's life: while a phase is lived in, its buildings, hearths, middens and
+# streets are GlassBox units on a grid of the site's cells (one a metre), and these rules spread a
+# map of debris (and one of ash) over the cells for a number of steps. The occupation deposit of
+# the phase is then as thick as the debris, and as rich in finds. (The language: Willmott,
+# "Inside GlassBox", GDC 2012; the crate glassbox 0.1.0, ported in src/glassbox.js.)
+
+unitRule house
+    map Debris out 1.0 radius 1
+    map Ash out 0.2
+end
+
+unitRule hearth
+    map Ash out 1.5 radius 1
+    map Debris out 0.6
+end
+
+unitRule midden
+    map Debris out 3.0 radius 2
+end
+
+unitRule workshop
+    map Debris out 1.6 radius 1
+    map Ash out 0.8 radius 1
+end
+
+unitRule kiln
+    map Ash out 2.5 radius 1
+    map Debris out 1.0 radius 1
+end
+
+unitRule stable
+    map Debris out 1.2 radius 1
+end
+
+unitRule street
+    map Debris out 0.3 radius 2
+end
+
+unitRule enclosure
+    map Debris out 0.8 radius 2
+end
+
+unitRule tomb
+    map Debris out 0.1
+end
+
+unitRule well
+    map Debris out 0.4
+end
+
+# Trodden places stay thin: where debris piles high, a little is carried off to the neighbours.
+mapRule trample
+    map Debris greater 6
+    map Debris in 0.5
+    map Debris out 0.4 radius 1
+end

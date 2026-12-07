@@ -1,0 +1,13 @@
+# ArchaeoDig's numbers, used as $name in game.toml and the scripts.
+residual = 0.15           # share of a deposit's finds that are older material, redeposited
+intrusive = 0.012         # share of finds moved down by roots and burrows (with intrusions on)
+oldwood = 140             # years charcoal may be older than its deposit (radiocarbon's old-wood effect)
+c14_sigma = 35            # one standard deviation of a radiocarbon date, in years
+debris_decay = 0.04
+debris_diffuse = 0.12
+w_boundary = 25
+w_recording = 25
+w_matrix = 25
+w_dating = 10
+w_finds = 15
+sequence_penalty = 2

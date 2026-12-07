@@ -1,0 +1,2 @@
+three.js r160 (MIT), three.module.min.js, copied from Guerra di Corsa (/srv/games/guerra-di-corsa/vendor/three),
+which copied it from OpenDelve, which vendors the npm build. Served from here: no CDN at runtime.

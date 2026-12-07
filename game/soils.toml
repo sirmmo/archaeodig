@@ -1,0 +1,407 @@
+# The soils of ArchaeoDig: what a unit is made of and how it looks. Colours are in OpenStrata's own
+# notation ("BR 4/3": a hue family, a value from 1 dark to 9 light, a chroma from 0 grey to 8
+# vivid), which reads like the Munsell notation of the field but is not Munsell's. `material`
+# picks the block texture; `interp` the default interpretation of a unit made of it.
+
+[[inclusion]]
+id = "charcoal"
+colour = "NE 1/0"
+sample = "radiocarbon"
+[[inclusion]]
+id = "pebbles"
+colour = "NE 6/1"
+[[inclusion]]
+id = "brick"
+colour = "RS 4/6"
+[[inclusion]]
+id = "mortar"
+colour = "GI 9/1"
+[[inclusion]]
+id = "bone"
+colour = "GI 8/2"
+[[inclusion]]
+id = "ash"
+colour = "NE 7/0"
+[[inclusion]]
+id = "limestone"
+colour = "GI 8/1"
+[[inclusion]]
+id = "pottery"
+colour = "RB 5/4"
+[[inclusion]]
+id = "organic"
+colour = "BR 2/2"
+[[inclusion]]
+id = "flint"
+colour = "BG 4/1"
+[[inclusion]]
+id = "straw"
+colour = "GI 7/4"
+
+# --- Natural deposits -------------------------------------------------------------------------
+[[soil]]
+id = "gravel-natural"
+name = { it = "Ghiaie naturali", en = "Natural gravels" }
+colour = "GB 6/3"
+texture = "gravel"
+compaction = "compact"
+material = "gravel"
+inclusions = ["pebbles:0.25"]
+interp = "natural"
+[[soil]]
+id = "clay-natural"
+name = { it = "Argilla limosa naturale", en = "Natural silty clay" }
+colour = "GB 6/4"
+texture = "silty-clay"
+compaction = "compact"
+interp = "natural"
+[[soil]]
+id = "silt-alluvial"
+name = { it = "Limo alluvionale", en = "Alluvial silt" }
+colour = "OL 5/3"
+texture = "silt"
+compaction = "medium"
+interp = "natural"
+[[soil]]
+id = "marl-natural"
+name = { it = "Marna", en = "Marl" }
+colour = "GI 7/2"
+texture = "clay"
+compaction = "hard"
+material = "clay"
+interp = "natural"
+[[soil]]
+id = "limestone-bedrock"
+name = { it = "Roccia calcarea", en = "Limestone bedrock" }
+colour = "GI 8/1"
+texture = "rubble"
+compaction = "hard"
+material = "stone"
+interp = "natural"
+[[soil]]
+id = "nile-silt"
+name = { it = "Limo del Nilo", en = "Nile silt" }
+colour = "BR 3/2"
+texture = "silty-clay"
+compaction = "compact"
+interp = "natural"
+[[soil]]
+id = "desert-sand"
+name = { it = "Sabbia del deserto", en = "Desert sand" }
+colour = "GI 7/5"
+texture = "sand"
+compaction = "loose"
+material = "sand"
+interp = "aeolian"
+
+# --- Layers and fills -------------------------------------------------------------------------
+[[soil]]
+id = "topsoil"
+name = { it = "Arativo", en = "Ploughsoil" }
+colour = "BR 3/3"
+texture = "silt"
+compaction = "loose"
+inclusions = ["pebbles:0.02", "brick:0.01", "organic:0.03"]
+interp = "topsoil"
+[[soil]]
+id = "backfill"
+name = { it = "Riempimento misto", en = "Mixed backfill" }
+colour = "BR 4/3"
+texture = "sandy-silt"
+compaction = "medium"
+inclusions = ["pebbles:0.04", "charcoal:0.01"]
+interp = "backfill"
+[[soil]]
+id = "occupation"
+name = { it = "Deposito d'uso", en = "Occupation deposit" }
+colour = "BR 3/2"
+texture = "silt"
+compaction = "medium"
+inclusions = ["charcoal:0.05", "bone:0.02", "pottery:0.02"]
+interp = "occupation"
+[[soil]]
+id = "dark-earth"
+name = { it = "Terre nere", en = "Dark earth" }
+colour = "NE 3/1"
+texture = "silt"
+compaction = "medium"
+inclusions = ["charcoal:0.05", "brick:0.02", "bone:0.02", "pottery:0.02"]
+interp = "occupation"
+[[soil]]
+id = "terramara-dark"
+name = { it = "Terra di terramara", en = "Terramara soil" }
+colour = "BR 2/1"
+texture = "organic"
+compaction = "loose"
+inclusions = ["charcoal:0.08", "ash:0.04", "bone:0.04", "pottery:0.03"]
+interp = "occupation"
+[[soil]]
+id = "ash-lens"
+name = { it = "Lente di cenere", en = "Ash lens" }
+colour = "NE 6/0"
+texture = "ash"
+compaction = "loose"
+material = "ash"
+inclusions = ["charcoal:0.15"]
+interp = "dump"
+[[soil]]
+id = "pit-fill"
+name = { it = "Riempimento di fossa", en = "Pit fill" }
+colour = "BR 3/2"
+texture = "silt"
+compaction = "loose"
+inclusions = ["charcoal:0.06", "bone:0.03", "pottery:0.03"]
+interp = "pit-fill"
+[[soil]]
+id = "pit-fill-ashy"
+name = { it = "Riempimento cenerognolo", en = "Ashy pit fill" }
+colour = "NE 4/0"
+texture = "ash"
+compaction = "loose"
+material = "ash"
+inclusions = ["charcoal:0.12", "bone:0.03"]
+interp = "pit-fill"
+[[soil]]
+id = "cesspit-fill"
+name = { it = "Riempimento di butto", en = "Cesspit fill" }
+colour = "OL 2/2"
+texture = "organic"
+compaction = "loose"
+inclusions = ["organic:0.1", "pottery:0.05", "bone:0.03", "mortar:0.02"]
+interp = "cesspit-fill"
+[[soil]]
+id = "well-fill"
+name = { it = "Riempimento di pozzo", en = "Well fill" }
+colour = "VG 3/2"
+texture = "silty-clay"
+compaction = "loose"
+inclusions = ["organic:0.06", "pottery:0.03", "brick:0.02"]
+interp = "well-fill"
+[[soil]]
+id = "ditch-silt"
+name = { it = "Limo di fossato", en = "Ditch silt" }
+colour = "VG 4/2"
+texture = "silty-clay"
+compaction = "medium"
+inclusions = ["organic:0.05", "charcoal:0.01"]
+interp = "ditch-fill"
+[[soil]]
+id = "bank-clay"
+name = { it = "Terrapieno d'argilla", en = "Clay rampart" }
+colour = "GB 5/4"
+texture = "clay"
+compaction = "compact"
+inclusions = ["pebbles:0.03"]
+interp = "bank"
+[[soil]]
+id = "post-pipe"
+name = { it = "Impronta di palo", en = "Post-pipe" }
+colour = "BR 2/2"
+texture = "organic"
+compaction = "loose"
+material = "wood"
+inclusions = ["organic:0.2"]
+interp = "post-pipe"
+[[soil]]
+id = "packing"
+name = { it = "Rincalzo", en = "Post packing" }
+colour = "GB 5/3"
+texture = "sandy-silt"
+compaction = "compact"
+inclusions = ["pebbles:0.15"]
+interp = "post-packing"
+[[soil]]
+id = "beaten-floor"
+name = { it = "Battuto pavimentale", en = "Beaten-earth floor" }
+colour = "BR 5/3"
+texture = "silt"
+compaction = "hard"
+inclusions = ["charcoal:0.02"]
+interp = "floor"
+[[soil]]
+id = "mortar-floor"
+name = { it = "Piano in malta", en = "Mortar floor" }
+colour = "GI 8/2"
+texture = "sandy-silt"
+compaction = "hard"
+material = "clay"
+inclusions = ["mortar:0.2"]
+interp = "floor"
+[[soil]]
+id = "terrazzo-floor"
+name = { it = "Pavimento in terrazzo", en = "Terrazzo floor" }
+colour = "GI 8/2"
+texture = "rubble"
+compaction = "hard"
+material = "clay"
+inclusions = ["limestone:0.2"]
+interp = "floor"
+[[soil]]
+id = "street-gravel"
+name = { it = "Piano stradale in ghiaia", en = "Gravel street" }
+colour = "NE 5/1"
+texture = "gravel"
+compaction = "compact"
+material = "gravel"
+inclusions = ["pebbles:0.3", "pottery:0.01"]
+interp = "street"
+[[soil]]
+id = "hearth-clay"
+name = { it = "Piastra di focolare", en = "Fired-clay hearth" }
+colour = "RS 4/5"
+texture = "clay"
+compaction = "hard"
+material = "clay"
+inclusions = ["charcoal:0.08"]
+interp = "hearth"
+[[soil]]
+id = "burnt"
+name = { it = "Strato di bruciato", en = "Burnt layer" }
+colour = "NE 2/0"
+texture = "ash"
+compaction = "loose"
+material = "ash"
+inclusions = ["charcoal:0.3", "brick:0.03"]
+interp = "burnt-layer"
+[[soil]]
+id = "rubble"
+name = { it = "Crollo di pietrame", en = "Stone rubble" }
+colour = "NE 6/1"
+texture = "rubble"
+compaction = "loose"
+material = "rubble"
+inclusions = ["mortar:0.06", "limestone:0.1"]
+interp = "collapse"
+[[soil]]
+id = "tile-collapse"
+name = { it = "Crollo di tegole", en = "Roof-tile collapse" }
+colour = "RS 5/5"
+texture = "rubble"
+compaction = "loose"
+material = "brick"
+inclusions = ["brick:0.25", "charcoal:0.03"]
+interp = "collapse"
+[[soil]]
+id = "pise-collapse"
+name = { it = "Disfacimento di alzati in terra", en = "Melted earthen walls" }
+colour = "GB 6/4"
+texture = "clay"
+compaction = "medium"
+inclusions = ["straw:0.04", "charcoal:0.02"]
+interp = "collapse"
+[[soil]]
+id = "mudbrick-melt"
+name = { it = "Disfacimento di mattoni crudi", en = "Mudbrick melt" }
+colour = "BR 5/3"
+texture = "silty-clay"
+compaction = "medium"
+inclusions = ["straw:0.05"]
+interp = "collapse"
+[[soil]]
+id = "robber-fill"
+name = { it = "Riempimento di spoliazione", en = "Robber-trench fill" }
+colour = "BR 4/2"
+texture = "rubble"
+compaction = "loose"
+inclusions = ["mortar:0.12", "brick:0.08"]
+interp = "robber-fill"
+[[soil]]
+id = "grave-fill"
+name = { it = "Riempimento di fossa sepolcrale", en = "Grave fill" }
+colour = "BR 4/3"
+texture = "sandy-silt"
+compaction = "medium"
+inclusions = ["pebbles:0.03"]
+interp = "grave-fill"
+[[soil]]
+id = "shaft-fill"
+name = { it = "Riempimento di pozzo funerario", en = "Shaft fill" }
+colour = "GI 6/4"
+texture = "sand"
+compaction = "loose"
+material = "sand"
+inclusions = ["limestone:0.08"]
+interp = "shaft-fill"
+[[soil]]
+id = "enclosure-fill"
+name = { it = "Riempimento di pietrame e terra", en = "Rubble and earth fill" }
+colour = "GB 6/2"
+texture = "rubble"
+compaction = "loose"
+material = "rubble"
+inclusions = ["limestone:0.2", "flint:0.05", "bone:0.03"]
+interp = "backfill"
+[[soil]]
+id = "slope-debris"
+name = { it = "Detrito di versante", en = "Slope debris" }
+colour = "GB 5/3"
+texture = "sandy-silt"
+compaction = "medium"
+inclusions = ["limestone:0.08", "flint:0.02"]
+interp = "slope"
+[[soil]]
+id = "villa-occupation"
+name = { it = "Livello d'uso", en = "Floor-level deposit" }
+colour = "BR 4/2"
+texture = "silt"
+compaction = "medium"
+inclusions = ["charcoal:0.04", "brick:0.03", "pottery:0.02"]
+interp = "occupation"
+
+# --- Structures (USM) -------------------------------------------------------------------------
+[[soil]]
+id = "pebble-foundation"
+name = { it = "Fondazione in ciottoli", en = "Pebble footing" }
+colour = "NE 6/1"
+texture = "masonry"
+compaction = "hard"
+material = "stone"
+interp = "wall"
+[[soil]]
+id = "stone-wall"
+name = { it = "Muro in pietre e malta", en = "Stone and mortar wall" }
+colour = "GI 7/2"
+texture = "masonry"
+compaction = "hard"
+material = "stone"
+interp = "wall"
+[[soil]]
+id = "brick-wall"
+name = { it = "Muro in laterizi", en = "Brick wall" }
+colour = "RS 4/6"
+texture = "masonry"
+compaction = "hard"
+material = "brick"
+interp = "wall"
+[[soil]]
+id = "limestone-wall"
+name = { it = "Muro in pietrame calcareo", en = "Limestone rubble wall" }
+colour = "GI 8/2"
+texture = "masonry"
+compaction = "hard"
+material = "stone"
+interp = "enclosure-wall"
+[[soil]]
+id = "limestone-pillar"
+name = { it = "Pilastro monolitico calcareo", en = "Limestone monolith" }
+colour = "GI 9/1"
+texture = "masonry"
+compaction = "hard"
+material = "stone"
+interp = "pillar"
+[[soil]]
+id = "mudbrick"
+name = { it = "Muratura in mattoni crudi", en = "Mudbrick masonry" }
+colour = "BR 4/2"
+texture = "masonry"
+compaction = "hard"
+material = "mudbrick"
+interp = "wall"
+[[soil]]
+id = "timber"
+name = { it = "Legno", en = "Timber" }
+colour = "BR 3/4"
+texture = "organic"
+compaction = "medium"
+material = "wood"
+interp = "wall"

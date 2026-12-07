@@ -1,0 +1,28 @@
+# A Pre-Pottery Neolithic hilltop of Upper Mesopotamia, in the manner of Göbekli Tepe: a round
+# enclosure of limestone walls with T-shaped pillars set in a terrazzo floor (PPNA), filled in by
+# rubble full of flint and animal bone (whether on purpose or by slides down the slope is debated:
+# here, slope slides then a last fill), later rectangular buildings (early PPNB), erosion and the
+# ploughsoil. An imaginative, generic reconstruction: not the real stratigraphy of any site.
+site ppn
+    size 48 48 30
+    natural soil=limestone-bedrock thick=6 noise=1
+
+    phase ppna from=-9500 to=-8800
+    enclosure r=10 width=2 height=11 pillars=8 wall=limestone-wall pillar=limestone-pillar floor=terrazzo-floor
+    layer soil=slope-debris thick=1 area=ring finds=ppn:0.03
+    layer soil=slope-debris thick=3 mode=level area=centre finds=ppn:0.05
+    layer soil=enclosure-fill thick=3 mode=level area=centre finds=ppn:0.06
+    backfill soil=enclosure-fill finds=ppn:0.07
+
+    phase eppnb from=-8700 to=-8200
+    building size=9..10,6..7 wall=limestone-wall width=1 height=3 floor=terrazzo-floor door=2 unit=house where=outside
+    occupation soil=slope-debris steps=8 scale=0.8 max=2 finds=ppn:0.03
+    graves n=1 size=6,3 depth=3 fill=grave-fill where=any
+
+    phase later from=-8000 to=1900
+    erode depth=2
+    layer soil=slope-debris thick=2 finds=ppn:0.01
+
+    phase modern from=1900 to=2020
+    topsoil soil=topsoil thick=2 finds=ppn:0.01
+end

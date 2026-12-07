@@ -1,0 +1,148 @@
+{
+ "version": 0.6,
+ "generator": "Overpass API (extract kept by ArchaeoDig, tools in openstrata/tests/fixtures/osm)",
+ "osm3s": {
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+ },
+ "elements": [
+  {
+   "type": "way",
+   "id": 124331302,
+   "center": {
+    "lat": 37.2239698,
+    "lon": 38.9220383
+   },
+   "tags": {
+    "addr:postcode": "63290",
+    "archaeological_site": "mound",
+    "boundary": "protected_area",
+    "heritage": "2",
+    "heritage:operator": "whc",
+    "historic": "archaeological_site",
+    "historic:era": "mesolithic",
+    "historic:period": "stone-age",
+    "leisure": "nature_reserve",
+    "man_made": "mound",
+    "name": "Göbekli Tepe",
+    "name:az": "Göbəklitəpə",
+    "name:de": "Göbekli Tepe",
+    "name:en": "Göbekli Tepe",
+    "name:hu": "Göbekli Tepe",
+    "name:ja": "ギョベクリ・テペ",
+    "name:ru": "Гёбекли-Тепе",
+    "name:tr": "Göbekli Tepe",
+    "name:uk": "Гебеклі-Тепе",
+    "name:zh": "哥贝克力石阵",
+    "opening_hours": "Mo-Su 08:30-18:30",
+    "phone": "+90 414 313 15 88",
+    "ref:whc": "1572",
+    "source": "bing",
+    "toll": "yes",
+    "tourism": "attraction",
+    "website": "https://muze.gov.tr/muze-detay?sectionId=SGT01&distId=SGT",
+    "whc:inscription_date": "2018",
+    "wikidata": "Q214944",
+    "wikimedia_commons": "File:Göbekli Tepe, Urfa.jpg",
+    "wikipedia": "tr:Göbeklitepe",
+    "wikipedia:en": "Göbekli Tepe"
+   }
+  },
+  {
+   "type": "way",
+   "id": 246010722,
+   "center": {
+    "lat": 29.8399158,
+    "lon": 31.2150747
+   },
+   "tags": {
+    "archaeological_site": "necropolis",
+    "historic": "archaeological_site",
+    "historic:civilization": "ancient_egyptian",
+    "name": "South Saqquara",
+    "name:it": "Saqquara sud"
+   }
+  },
+  {
+   "type": "way",
+   "id": 458613695,
+   "center": {
+    "lat": 29.8965424,
+    "lon": 31.2045661
+   },
+   "tags": {
+    "building": "ruins",
+    "heritage": "yes",
+    "historic": "archaeological_site",
+    "historic:civilization": "ancient_egyptian",
+    "name": "Mastaba of Ptahshepses",
+    "name:it": "Mastaba di Ptahshepses",
+    "name:ru": "Пирамида Птахшепсеса",
+    "tourism": "attraction"
+   }
+  },
+  {
+   "type": "way",
+   "id": 477125396,
+   "center": {
+    "lat": 29.8699072,
+    "lon": 31.21759
+   },
+   "tags": {
+    "archaeological_site": "necropolis",
+    "building:material": "limestone",
+    "historic": "archaeological_site",
+    "historic:civilization": "ancient_egyptian",
+    "material": "stone",
+    "name": "مجمع هرم زوسر",
+    "name:ar": "مجمع هرم زوسر",
+    "name:de": "Djoser-Pyramide Komplex In Sakkara",
+    "name:en": "Djoser Pyramid complex in Sakkara",
+    "name:es": "Complejo Funerario de la Pirámide Escalonada de Zoser",
+    "name:fr": "Complexe funéraire de Djéser à Saqqarah",
+    "name:hu": "Szakkarai lépcsős piramis-komplexum",
+    "name:it": "Complesso della piramide di Djoser a Saqqara",
+    "name:ru": "Комплекс пирамид Джосера в Саккаре",
+    "tourism": "attraction",
+    "wikidata": "Q192418",
+    "wikimedia_commons": "Category:Pyramid of Djoser",
+    "wikipedia": "en:Pyramid of Djoser"
+   }
+  },
+  {
+   "type": "way",
+   "id": 1014594134,
+   "center": {
+    "lat": 29.8663467,
+    "lon": 31.2169039
+   },
+   "tags": {
+    "archaeological_site": "tomb",
+    "area": "yes",
+    "historic": "archaeological_site",
+    "historic:civilization": "ancient_egyptian",
+    "name": "Tomb of Maya and Merit",
+    "name:en": "Tomb of Maya and Merit",
+    "wikidata": "Q28420187",
+    "wikimedia_commons": "Category:Tomb of Maya and Merit"
+   }
+  },
+  {
+   "type": "way",
+   "id": 276531235,
+   "center": {
+    "lat": 44.3349415,
+    "lon": 11.2025409
+   },
+   "tags": {
+    "archaeological_site": "city",
+    "historic": "archaeological_site",
+    "historic:civilization": "etruscan",
+    "name": "Area archeologica della antica città etrusca di Pian di Misano - Marzabotto (Kainua)",
+    "operator": "Direzione regionale Musei Emilia-Romagna",
+    "operator:type": "government",
+    "wikidata": "Q3316213",
+    "wikipedia": "it:Kainua"
+   }
+  }
+ ]
+}

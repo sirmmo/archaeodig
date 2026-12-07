@@ -1,0 +1,37 @@
+# A terramara of the Emilian plain (Middle and Recent Bronze Age, c. 1650–1150 BC): a trench across
+# the edge of the village, from the moat (fossato) over the rampart (terrapieno) into the houses on
+# posts, with the dark, organic "terra di terramara" that gave the sites their name. A fictional
+# reconstruction inspired by Montale, Santa Rosa di Poviglio and Pilastri (see DATA.md).
+site terramare
+    size 48 48 26
+    natural soil=gravel-natural thick=4 noise=1
+    natural soil=clay-natural thick=4 noise=1
+
+    phase bm1 from=-1650 to=-1550
+    ditch shape=line axis=x at=4 width=8 depth=5 open=yes
+    bank soil=bank-clay shape=line axis=x at=12 width=9 height=3 finds=terramare-domestic:0.004
+    postholes grid=8,7 area=north r=1.4 depth=3..4 pipe=post-pipe packing=packing unit=house
+    occupation soil=terramara-dark steps=10 scale=0.8 max=2 area=north finds=terramare-domestic:0.03
+    use rubbish-pit repeat=2
+
+    phase bm2 from=-1550 to=-1350
+    flood soil=ditch-silt thick=1 finds=terramare-domestic:0.004
+    postholes grid=8,8 area=north r=1.4 depth=3 pipe=post-pipe packing=packing unit=house
+    hearth n=2 r=1.5
+    occupation soil=terramara-dark steps=12 scale=1.0 max=3 area=north finds=terramare-domestic:0.035
+    dump soil=ash-lens n=2 r=4..5 height=2 where=any finds=terramare-domestic:0.03
+    pits n=2 r=2..3 depth=3 fill=pit-fill kind=pit finds=terramare-domestic:0.06
+
+    phase br from=-1350 to=-1150
+    building size=10..12,7..8 wall=timber width=1 height=1 floor=beaten-floor door=2 unit=house where=any
+    occupation soil=terramara-dark steps=10 scale=0.9 max=2 area=north finds=terramare-domestic:0.03
+    pits n=1 kind=well r=1.6 depth=12 fill=well-fill finds=terramare-domestic:0.05 where=any
+    flood soil=ditch-silt thick=2
+
+    phase abandon from=-1150 to=-1000
+    flood soil=silt-alluvial thick=2
+    erode depth=2
+
+    phase modern from=1900 to=2020
+    topsoil soil=topsoil thick=2 finds=modern:0.004
+end

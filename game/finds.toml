@@ -1,0 +1,723 @@
+# The finds: what each is, its date range (negative years are BC), how big (large finds are seen
+# while digging, small ones often only in the sieve, tiny ones almost only there), the model drawn,
+# and its tags in Wunderkammer's vocabulary (wk) for the collection export. The date ranges follow
+# the references in DATA.md; where the literature disagrees they are wide on purpose.
+
+# --- Everywhere -------------------------------------------------------------------------------
+[[find]]
+id = "charcoal"
+category = "charcoal"
+name = { it = "Frammenti di carbone", en = "Charcoal fragments" }
+from = -12000
+to = 2000
+size = "tiny"
+model = "charcoal"
+color = "#1d1a18"
+[[find]]
+id = "cattle-bone"
+category = "bone"
+name = { it = "Osso di bovino", en = "Cattle bone" }
+from = -9000
+to = 2000
+size = "large"
+model = "bone"
+color = "#e3d6b8"
+taxon = "Bos taurus"
+gbif = "https://www.gbif.org/species/2441022"
+[[find]]
+id = "sheep-bone"
+category = "bone"
+name = { it = "Osso di ovicaprino", en = "Sheep or goat bone" }
+from = -9000
+to = 2000
+size = "small"
+model = "bone"
+color = "#e8dcc2"
+taxon = "Ovis aries"
+gbif = "https://www.gbif.org/species/2441110"
+[[find]]
+id = "pig-bone"
+category = "bone"
+name = { it = "Osso di suino", en = "Pig bone" }
+from = -9000
+to = 2000
+size = "small"
+model = "bone"
+color = "#e6d8bc"
+taxon = "Sus scrofa"
+gbif = "https://www.gbif.org/species/7705930"
+[[find]]
+id = "modern-sherd"
+category = "pottery"
+name = { it = "Frammento di stoviglia moderna", en = "Modern crockery sherd" }
+from = 1800
+to = 2000
+size = "large"
+model = "sherd"
+color = "#eef0f2"
+[[find]]
+id = "human-remains"
+category = "human"
+name = { it = "Inumazione (resti umani)", en = "Inhumation (human remains)" }
+from = -12000
+to = 2000
+size = "large"
+model = "human"
+color = "#ddd3c0"
+
+# --- Terramare (Middle and Recent Bronze Age, Emilia) ----------------------------------------------
+[[find]]
+id = "impasto-sherd"
+category = "pottery"
+name = { it = "Frammento di vaso d'impasto", en = "Impasto pottery sherd" }
+from = -1650
+to = -1150
+size = "large"
+material = "clay"
+model = "sherd"
+color = "#5a4636"
+wk = { type = "ceramic", culture = "italian", place = "southern-europe", subject = "everyday", material = "clay" }
+[[find]]
+id = "ansa-ascia"
+category = "pottery"
+name = { it = "Ansa sopraelevata ad ascia", en = "Axe-shaped raised handle" }
+from = -1700
+to = -1500
+size = "large"
+material = "clay"
+model = "handle"
+color = "#4e3b2c"
+wk = { type = "ceramic", culture = "italian", place = "southern-europe", subject = "everyday", material = "clay" }
+[[find]]
+id = "ansa-cornuta"
+category = "pottery"
+name = { it = "Ansa cornuta", en = "Horned handle" }
+from = -1450
+to = -1250
+size = "large"
+material = "clay"
+model = "handle"
+color = "#523e30"
+wk = { type = "ceramic", culture = "italian", place = "southern-europe", subject = "everyday", material = "clay" }
+[[find]]
+id = "ansa-cilindroretta"
+category = "pottery"
+name = { it = "Ansa cilindro-retta", en = "Cylindrical raised handle" }
+from = -1350
+to = -1200
+size = "large"
+material = "clay"
+model = "handle"
+color = "#4a382a"
+wk = { type = "ceramic", culture = "italian", place = "southern-europe", subject = "everyday", material = "clay" }
+[[find]]
+id = "bronze-pin"
+category = "metal"
+name = { it = "Spillone in bronzo", en = "Bronze pin" }
+from = -1600
+to = -1150
+size = "small"
+material = "bronze"
+model = "pin"
+color = "#6f8f5a"
+wk = { type = "metalwork", culture = "italian", place = "southern-europe", subject = "everyday", material = "bronze" }
+[[find]]
+id = "bronze-sickle"
+category = "metal"
+name = { it = "Falcetto in bronzo", en = "Bronze sickle" }
+from = -1450
+to = -1150
+size = "large"
+material = "bronze"
+model = "blade"
+color = "#5f8556"
+wk = { type = "metalwork", culture = "italian", place = "southern-europe", subject = "everyday", material = "bronze" }
+[[find]]
+id = "antler-tool"
+category = "bone"
+name = { it = "Strumento in corno di cervo", en = "Red-deer antler tool" }
+from = -1650
+to = -1150
+size = "small"
+model = "bone"
+color = "#c9b58e"
+taxon = "Cervus elaphus"
+gbif = "https://www.gbif.org/species/2440958"
+wk = { type = "naturalia", culture = "italian", place = "southern-europe", subject = "everyday", material = "ivory" }
+[[find]]
+id = "spindle-whorl"
+category = "pottery"
+name = { it = "Fusaiola", en = "Spindle whorl" }
+from = -1650
+to = -1150
+size = "small"
+material = "clay"
+model = "bead"
+color = "#6a5442"
+wk = { type = "ceramic", culture = "italian", place = "southern-europe", subject = "everyday", material = "clay" }
+[[find]]
+id = "amber-bead"
+category = "stone"
+name = { it = "Vago d'ambra", en = "Amber bead" }
+from = -1500
+to = -1150
+size = "small"
+model = "bead"
+color = "#d98a2b"
+wk = { type = "metalwork", culture = "italian", place = "southern-europe", subject = "ornament", material = "natural" }
+[[find]]
+id = "barley"
+category = "seed"
+name = { it = "Cariossidi d'orzo carbonizzate", en = "Charred barley grains" }
+from = -9000
+to = 2000
+size = "tiny"
+model = "seed"
+color = "#3b2c1d"
+taxon = "Hordeum vulgare"
+gbif = "https://www.gbif.org/species/2706056"
+[[find]]
+id = "emmer"
+category = "seed"
+name = { it = "Cariossidi di farro carbonizzate", en = "Charred emmer grains" }
+from = -9000
+to = 1500
+size = "tiny"
+model = "seed"
+color = "#3a2a1a"
+taxon = "Triticum turgidum subsp. dicoccum"
+gbif = "https://www.gbif.org/species/8389446"
+
+# --- Etruscan Marzabotto (Kainua) and after -----------------------------------------------------
+[[find]]
+id = "bucchero"
+category = "pottery"
+name = { it = "Frammento di bucchero", en = "Bucchero sherd" }
+from = -575
+to = -450
+size = "large"
+material = "clay"
+model = "sherd"
+color = "#26221f"
+wk = { type = "ceramic", culture = "roman", place = "southern-europe", subject = "everyday", material = "clay" }
+[[find]]
+id = "attic-bf"
+category = "pottery"
+name = { it = "Ceramica attica a figure nere", en = "Attic black-figure sherd" }
+from = -530
+to = -480
+size = "large"
+material = "clay"
+model = "sherd"
+color = "#b4673a"
+wk = { type = "ceramic", culture = "greek", place = "southern-europe", subject = "myth", material = "clay" }
+[[find]]
+id = "attic-rf"
+category = "pottery"
+name = { it = "Ceramica attica a figure rosse", en = "Attic red-figure sherd" }
+from = -500
+to = -350
+size = "large"
+material = "clay"
+model = "sherd"
+color = "#2a2220"
+wk = { type = "ceramic", culture = "greek", place = "southern-europe", subject = "myth", material = "clay" }
+[[find]]
+id = "grey-ware"
+category = "pottery"
+name = { it = "Ceramica grigia etrusco-padana", en = "Etruscan-Padanian grey ware" }
+from = -550
+to = -350
+size = "large"
+material = "clay"
+model = "sherd"
+color = "#7d7b76"
+wk = { type = "ceramic", culture = "roman", place = "southern-europe", subject = "everyday", material = "clay" }
+[[find]]
+id = "depurata"
+category = "pottery"
+name = { it = "Ceramica depurata a fasce", en = "Banded fine ware" }
+from = -550
+to = -350
+size = "large"
+material = "clay"
+model = "sherd"
+color = "#d6b48c"
+wk = { type = "ceramic", culture = "roman", place = "southern-europe", subject = "ornament", material = "clay" }
+[[find]]
+id = "loom-weight"
+category = "pottery"
+name = { it = "Peso da telaio", en = "Loom weight" }
+from = -550
+to = -350
+size = "large"
+material = "clay"
+model = "loomweight"
+color = "#a07554"
+wk = { type = "ceramic", culture = "roman", place = "southern-europe", subject = "everyday", material = "clay" }
+[[find]]
+id = "aes-rude"
+category = "coin"
+name = { it = "Aes rude (bronzo grezzo)", en = "Aes rude (raw bronze)" }
+from = -550
+to = -250
+size = "small"
+material = "bronze"
+model = "lump"
+color = "#5c7a52"
+wk = { type = "coin", culture = "roman", place = "southern-europe", subject = "power", material = "bronze" }
+[[find]]
+id = "certosa-fibula"
+category = "metal"
+name = { it = "Fibula tipo Certosa", en = "Certosa brooch" }
+from = -500
+to = -350
+size = "small"
+material = "bronze"
+model = "fibula"
+color = "#678a5c"
+wk = { type = "metalwork", culture = "roman", place = "southern-europe", subject = "ornament", material = "bronze" }
+[[find]]
+id = "roof-tile"
+category = "tile"
+name = { it = "Frammento di tegola", en = "Roof-tile fragment" }
+from = -550
+to = 400
+size = "large"
+material = "clay"
+model = "tile"
+color = "#b0603e"
+[[find]]
+id = "latene-fibula"
+category = "metal"
+name = { it = "Fibula La Tène", en = "La Tène brooch" }
+from = -350
+to = -200
+size = "small"
+material = "iron"
+model = "fibula"
+color = "#6b5d52"
+wk = { type = "metalwork", culture = "german", place = "central-europe", subject = "ornament", material = "iron" }
+[[find]]
+id = "republican-as"
+category = "coin"
+name = { it = "Asse repubblicano", en = "Republican as" }
+from = -211
+to = -30
+size = "small"
+material = "bronze"
+model = "coin"
+color = "#7a6a3c"
+wk = { type = "coin", culture = "roman", place = "southern-europe", subject = "power", material = "bronze" }
+[[find]]
+id = "terra-sigillata"
+category = "pottery"
+name = { it = "Terra sigillata italica", en = "Italian terra sigillata" }
+from = -30
+to = 100
+size = "large"
+material = "clay"
+model = "sherd"
+color = "#b5452c"
+wk = { type = "ceramic", culture = "roman", place = "southern-europe", subject = "everyday", material = "clay" }
+[[find]]
+id = "amphora"
+category = "pottery"
+name = { it = "Frammento d'anfora", en = "Amphora sherd" }
+from = -200
+to = 400
+size = "large"
+material = "clay"
+model = "sherd"
+color = "#c58a5d"
+wk = { type = "ceramic", culture = "roman", place = "southern-europe", subject = "everyday", material = "clay" }
+[[find]]
+id = "imperial-coin"
+category = "coin"
+name = { it = "Moneta imperiale in bronzo", en = "Imperial bronze coin" }
+from = -27
+to = 395
+size = "small"
+material = "bronze"
+model = "coin"
+color = "#6e6038"
+wk = { type = "coin", culture = "roman", place = "southern-europe", subject = "power", material = "bronze" }
+[[find]]
+id = "tessera"
+category = "stone"
+name = { it = "Tessera di mosaico", en = "Mosaic tessera" }
+from = -100
+to = 500
+size = "tiny"
+model = "lump"
+color = "#e9e3d6"
+wk = { type = "sculpture", culture = "roman", place = "southern-europe", subject = "ornament", material = "stone" }
+
+# --- Medieval Bologna ---------------------------------------------------------------------------
+[[find]]
+id = "pietra-ollare"
+category = "stone"
+name = { it = "Recipiente in pietra ollare", en = "Soapstone pot" }
+from = 400
+to = 1400
+size = "large"
+material = "stone"
+model = "vessel-stone"
+color = "#6f7470"
+wk = { type = "metalwork", culture = "italian", place = "southern-europe", subject = "everyday", material = "stone" }
+[[find]]
+id = "vetrina-sparsa"
+category = "pottery"
+name = { it = "Ceramica a vetrina sparsa", en = "Sparse-glazed ware" }
+from = 1000
+to = 1250
+size = "large"
+material = "clay"
+model = "sherd"
+color = "#8e6c3a"
+wk = { type = "ceramic", culture = "italian", place = "southern-europe", subject = "everyday", material = "clay" }
+[[find]]
+id = "acroma-depurata"
+category = "pottery"
+name = { it = "Ceramica acroma depurata (boccale)", en = "Plain fine ware jug" }
+from = 1000
+to = 1500
+size = "large"
+material = "clay"
+model = "vessel"
+color = "#d8b691"
+wk = { type = "ceramic", culture = "italian", place = "southern-europe", subject = "everyday", material = "clay" }
+[[find]]
+id = "maiolica-arcaica"
+category = "pottery"
+name = { it = "Maiolica arcaica", en = "Archaic maiolica" }
+from = 1250
+to = 1450
+size = "large"
+material = "clay"
+model = "sherd"
+color = "#efe8d6"
+wk = { type = "ceramic", culture = "italian", place = "southern-europe", subject = "ornament", material = "clay" }
+[[find]]
+id = "graffita-arcaica"
+category = "pottery"
+name = { it = "Graffita arcaica padana", en = "Archaic Po Valley sgraffito" }
+from = 1350
+to = 1480
+size = "large"
+material = "clay"
+model = "sherd"
+color = "#c9a861"
+wk = { type = "ceramic", culture = "italian", place = "southern-europe", subject = "ornament", material = "clay" }
+[[find]]
+id = "graffita-rinascimentale"
+category = "pottery"
+name = { it = "Graffita rinascimentale", en = "Renaissance sgraffito" }
+from = 1450
+to = 1550
+size = "large"
+material = "clay"
+model = "sherd"
+color = "#c99a45"
+wk = { type = "ceramic", culture = "italian", place = "southern-europe", subject = "ornament", material = "clay" }
+[[find]]
+id = "invetriata"
+category = "pottery"
+name = { it = "Ceramica invetriata monocroma", en = "Monochrome lead-glazed ware" }
+from = 1300
+to = 1600
+size = "large"
+material = "clay"
+model = "sherd"
+color = "#7b8a3a"
+wk = { type = "ceramic", culture = "italian", place = "southern-europe", subject = "everyday", material = "clay" }
+[[find]]
+id = "bolognino"
+category = "coin"
+name = { it = "Bolognino (denaro)", en = "Bolognino (penny)" }
+from = 1191
+to = 1400
+size = "small"
+material = "silver"
+model = "coin"
+color = "#b9b6ad"
+wk = { type = "coin", culture = "italian", place = "southern-europe", subject = "power", material = "silver" }
+[[find]]
+id = "bolognino-grosso"
+category = "coin"
+name = { it = "Bolognino grosso", en = "Bolognino grosso" }
+from = 1236
+to = 1337
+size = "small"
+material = "silver"
+model = "coin"
+color = "#c4c1b8"
+wk = { type = "coin", culture = "italian", place = "southern-europe", subject = "power", material = "silver" }
+[[find]]
+id = "glass-beaker"
+category = "glass"
+name = { it = "Frammento di bicchiere in vetro", en = "Glass beaker fragment" }
+from = 1250
+to = 1500
+size = "small"
+material = "glass"
+model = "glass"
+color = "#9fc7b7"
+wk = { type = "ceramic", culture = "italian", place = "southern-europe", subject = "everyday", material = "glass" }
+[[find]]
+id = "iron-nail"
+category = "metal"
+name = { it = "Chiodo in ferro", en = "Iron nail" }
+from = 600
+to = 1800
+size = "small"
+material = "iron"
+model = "pin"
+color = "#5e4b3e"
+[[find]]
+id = "grape-pips"
+category = "seed"
+name = { it = "Vinaccioli", en = "Grape pips" }
+from = -3000
+to = 2000
+size = "tiny"
+model = "seed"
+color = "#4a2f1e"
+taxon = "Vitis vinifera"
+gbif = "https://www.gbif.org/species/5372392"
+
+# --- Göbekli Tepe and the Pre-Pottery Neolithic of Upper Mesopotamia -----------------------------
+[[find]]
+id = "flint-blade"
+category = "flint"
+name = { it = "Lama in selce", en = "Flint blade" }
+from = -9600
+to = -8000
+size = "small"
+material = "stone"
+model = "blade"
+color = "#7e8590"
+wk = { type = "scientific", culture = "near-eastern", place = "near-east", subject = "everyday", material = "stone" }
+[[find]]
+id = "flint-point"
+category = "flint"
+name = { it = "Punta di proiettile in selce", en = "Flint projectile point" }
+from = -9600
+to = -8200
+size = "small"
+material = "stone"
+model = "blade"
+color = "#8a8d96"
+wk = { type = "arms", culture = "near-eastern", place = "near-east", subject = "power", material = "stone" }
+[[find]]
+id = "flint-debitage"
+category = "flint"
+name = { it = "Scheggia di lavorazione in selce", en = "Flint debitage" }
+from = -12000
+to = -2000
+size = "tiny"
+material = "stone"
+model = "blade"
+color = "#90939a"
+[[find]]
+id = "grinding-stone"
+category = "stone"
+name = { it = "Macina in basalto", en = "Basalt grinding slab" }
+from = -9600
+to = -8200
+size = "large"
+material = "stone"
+model = "grinder"
+color = "#4c4a48"
+wk = { type = "scientific", culture = "near-eastern", place = "near-east", subject = "everyday", material = "stone" }
+[[find]]
+id = "stone-vessel"
+category = "stone"
+name = { it = "Vaso in pietra calcarea", en = "Limestone vessel" }
+from = -8700
+to = -8200
+size = "large"
+material = "stone"
+model = "vessel-stone"
+color = "#d9d2c0"
+wk = { type = "sculpture", culture = "near-eastern", place = "near-east", subject = "everyday", material = "stone" }
+[[find]]
+id = "stone-bead"
+category = "stone"
+name = { it = "Vago in pietra verde", en = "Greenstone bead" }
+from = -9600
+to = -8200
+size = "tiny"
+material = "stone"
+model = "bead"
+color = "#4f8a6a"
+wk = { type = "metalwork", culture = "near-eastern", place = "near-east", subject = "ornament", material = "stone" }
+[[find]]
+id = "gazelle-bone"
+category = "bone"
+name = { it = "Osso di gazzella", en = "Gazelle bone" }
+from = -10000
+to = -6000
+size = "small"
+model = "bone"
+color = "#e9dfc6"
+taxon = "Gazella subgutturosa"
+gbif = "https://www.gbif.org/species/5220146"
+[[find]]
+id = "aurochs-bone"
+category = "bone"
+name = { it = "Osso di uro", en = "Aurochs bone" }
+from = -10000
+to = -6000
+size = "large"
+model = "bone"
+color = "#e1d3b2"
+taxon = "Bos primigenius"
+gbif = "https://www.gbif.org/species/4262590"
+[[find]]
+id = "einkorn"
+category = "seed"
+name = { it = "Cariossidi di farro piccolo", en = "Einkorn grains" }
+from = -10000
+to = 1000
+size = "tiny"
+model = "seed"
+color = "#3d2c1c"
+taxon = "Triticum monococcum"
+gbif = "https://www.gbif.org/species/7883427"
+
+# --- Egypt ----------------------------------------------------------------------------------------
+[[find]]
+id = "bread-mould"
+category = "pottery"
+name = { it = "Stampo da pane (bedja)", en = "Bread mould (bedja)" }
+from = -2686
+to = -2160
+size = "large"
+material = "clay"
+model = "vessel"
+color = "#9a5a3a"
+wk = { type = "ceramic", culture = "egyptian", place = "north-africa", subject = "everyday", material = "clay" }
+[[find]]
+id = "beer-jar"
+category = "pottery"
+name = { it = "Giara da birra", en = "Beer jar" }
+from = -2686
+to = -1650
+size = "large"
+material = "clay"
+model = "vessel"
+color = "#a4623e"
+wk = { type = "ceramic", culture = "egyptian", place = "north-africa", subject = "everyday", material = "clay" }
+[[find]]
+id = "nile-clay-sherd"
+category = "pottery"
+name = { it = "Frammento in argilla del Nilo", en = "Nile clay sherd" }
+from = -3000
+to = -30
+size = "large"
+material = "clay"
+model = "sherd"
+color = "#8b4f33"
+wk = { type = "ceramic", culture = "egyptian", place = "north-africa", subject = "everyday", material = "clay" }
+[[find]]
+id = "marl-sherd"
+category = "pottery"
+name = { it = "Frammento in argilla marnosa", en = "Marl clay sherd" }
+from = -2055
+to = -1069
+size = "large"
+material = "clay"
+model = "sherd"
+color = "#d8c3a0"
+wk = { type = "ceramic", culture = "egyptian", place = "north-africa", subject = "everyday", material = "clay" }
+[[find]]
+id = "scarab"
+category = "stone"
+name = { it = "Scarabeo in steatite", en = "Steatite scarab" }
+from = -2200
+to = -30
+size = "small"
+material = "stone"
+model = "scarab"
+color = "#5d8a86"
+wk = { type = "sculpture", culture = "egyptian", place = "north-africa", subject = "religion", material = "stone" }
+[[find]]
+id = "faience-bead"
+category = "glass"
+name = { it = "Vago in faïence", en = "Faience bead" }
+from = -3500
+to = 395
+size = "tiny"
+material = "glass"
+model = "bead"
+color = "#3aa3a0"
+wk = { type = "ceramic", culture = "egyptian", place = "north-africa", subject = "ornament", material = "glass" }
+[[find]]
+id = "shabti"
+category = "pottery"
+name = { it = "Ushabti in faïence", en = "Faience shabti" }
+from = -2055
+to = -30
+size = "small"
+material = "glass"
+model = "figurine"
+color = "#44a39b"
+wk = { type = "sculpture", culture = "egyptian", place = "north-africa", subject = "religion", material = "glass" }
+[[find]]
+id = "flint-sickle"
+category = "flint"
+name = { it = "Elemento di falcetto in selce", en = "Flint sickle blade" }
+from = -5300
+to = -1069
+size = "small"
+material = "stone"
+model = "blade"
+color = "#8b8577"
+wk = { type = "scientific", culture = "egyptian", place = "north-africa", subject = "everyday", material = "stone" }
+[[find]]
+id = "ptolemaic-coin"
+category = "coin"
+name = { it = "Moneta tolemaica in bronzo", en = "Ptolemaic bronze coin" }
+from = -305
+to = -30
+size = "small"
+material = "bronze"
+model = "coin"
+color = "#6d5f36"
+wk = { type = "coin", culture = "egyptian", place = "north-africa", subject = "power", material = "bronze" }
+
+# --- Find sets: what each kind of deposit tends to hold -----------------------------------------
+[[findset]]
+id = "modern"
+items = { modern-sherd = 6, iron-nail = 2, charcoal = 1 }
+[[findset]]
+id = "terramare-domestic"
+items = { impasto-sherd = 30, ansa-ascia = 2, ansa-cornuta = 3, ansa-cilindroretta = 2, bronze-pin = 2, bronze-sickle = 1, antler-tool = 3, spindle-whorl = 3, amber-bead = 1, barley = 4, emmer = 4, charcoal = 8, cattle-bone = 6, sheep-bone = 8, pig-bone = 6 }
+[[findset]]
+id = "etruscan-domestic"
+items = { bucchero = 6, attic-bf = 1, attic-rf = 2, grey-ware = 10, depurata = 10, loom-weight = 4, aes-rude = 2, certosa-fibula = 1, roof-tile = 8, charcoal = 6, sheep-bone = 5, pig-bone = 5, cattle-bone = 3, emmer = 2, grape-pips = 2 }
+[[findset]]
+id = "gallic"
+items = { latene-fibula = 2, grey-ware = 3, depurata = 3, roof-tile = 4, charcoal = 3, cattle-bone = 3 }
+[[findset]]
+id = "roman"
+items = { terra-sigillata = 8, amphora = 10, imperial-coin = 2, republican-as = 1, roof-tile = 8, tessera = 3, iron-nail = 3, charcoal = 4, cattle-bone = 3, pig-bone = 4, grape-pips = 2 }
+[[findset]]
+id = "medieval-domestic"
+items = { pietra-ollare = 3, vetrina-sparsa = 4, acroma-depurata = 12, maiolica-arcaica = 8, graffita-arcaica = 6, invetriata = 5, bolognino = 2, bolognino-grosso = 1, glass-beaker = 3, iron-nail = 4, grape-pips = 3, charcoal = 5, cattle-bone = 4, pig-bone = 5, sheep-bone = 4, terra-sigillata = 1 }
+[[findset]]
+id = "late-medieval"
+items = { acroma-depurata = 8, maiolica-arcaica = 6, graffita-arcaica = 8, graffita-rinascimentale = 6, invetriata = 6, glass-beaker = 3, iron-nail = 4, charcoal = 3, pig-bone = 3 }
+[[findset]]
+id = "ppn"
+items = { flint-blade = 12, flint-point = 4, flint-debitage = 10, grinding-stone = 2, stone-vessel = 1, stone-bead = 2, gazelle-bone = 10, aurochs-bone = 4, einkorn = 3, charcoal = 4 }
+[[findset]]
+id = "egypt-settlement"
+items = { bread-mould = 8, beer-jar = 8, nile-clay-sherd = 14, marl-sherd = 4, flint-sickle = 3, faience-bead = 2, scarab = 1, ptolemaic-coin = 1, charcoal = 4, emmer = 3, barley = 3, cattle-bone = 2, sheep-bone = 3 }
+[[findset]]
+id = "egypt-tomb"
+items = { beer-jar = 4, marl-sherd = 4, faience-bead = 6, scarab = 3, shabti = 3, nile-clay-sherd = 3 }
+[[findset]]
+id = "prehistoric"
+items = { impasto-sherd = 10, flint-debitage = 8, flint-blade = 2, spindle-whorl = 2, charcoal = 5, cattle-bone = 4, sheep-bone = 4, pig-bone = 3, emmer = 2, barley = 2 }

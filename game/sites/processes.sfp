@@ -1,0 +1,16 @@
+# Recipes the sites share: called with `use <name>` (and repeat=, chance= on the call).
+
+# A medieval house of the town: brick walls on footings in a foundation trench, a mortar floor.
+process brick-house
+    building size=12..16,8..10 wall=brick-wall width=2 height=4 foundation=2 floor=mortar-floor door=3 unit=house hearth=hearth-clay
+end
+
+# An Etruscan house: walls of earth on a footing of river pebbles, a beaten floor.
+process etruscan-house
+    building size=12..14,9..11 wall=pebble-foundation width=2 height=2 foundation=1 floor=beaten-floor door=3 unit=house hearth=hearth-clay
+end
+
+# A rubbish pit, used and filled in two goes.
+process rubbish-pit
+    pits n=1 r=2..3 depth=3..4 fill=pit-fill-ashy,pit-fill kind=pit
+end

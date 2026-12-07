@@ -1,0 +1,276 @@
+# ArchaeoDig on the OpenStrata engine (https://github.com/sirmmo/openstrata). The soils and the
+# finds are in their own files; the sites' histories are the formation scripts in sites/; GlassBox
+# rules (formation.gbx) spread the debris of a phase's life over the site while it is lived in.
+include = ["soils.toml", "finds.toml"]
+scripts = ["formation.gbx", "sites/processes.sfp", "sites/terramare.sfp", "sites/marzabotto.sfp", "sites/bologna.sfp", "sites/ppn.sfp", "sites/egypt.sfp", "sites/generic.sfp", "sites/chance.sfp"]
+units = ["house", "hearth", "midden", "workshop", "street", "enclosure", "tomb", "well", "posthole", "kiln", "stable"]
+
+[game]
+id = "archaeodig"
+name = "ArchaeoDig"
+voxel = 0.25
+language = "it"
+languages = ["it", "en"]
+
+[formation]
+places = 4          # GlassBox's grid: one place every 4 voxels (1 m)
+residual = $residual
+intrusive = $intrusive
+oldwood = $oldwood
+c14_sigma = $c14_sigma
+
+[score]
+boundary = $w_boundary
+recording = $w_recording
+matrix = $w_matrix
+dating = $w_dating
+finds = $w_finds
+sequence_penalty = $sequence_penalty
+
+[[map]]
+id = "Debris"
+decay = $debris_decay
+diffuse = $debris_diffuse
+[[map]]
+id = "Ash"
+decay = 0.1
+diffuse = 0.05
+
+# --- Tools: a box of voxels (east, north, down), whether it follows the unit clicked, how likely
+# --- each size of find is seen, how likely a fragile one breaks, and minutes per stroke.
+[[tool]]
+id = "mattock"
+box = [3, 3, 1]
+notice = { large = 0.25, small = 0.05, tiny = 0.0 }
+damage = 0.35
+minutes = 1
+[[tool]]
+id = "shovel"
+box = [2, 2, 1]
+notice = { large = 0.5, small = 0.15, tiny = 0.0 }
+damage = 0.12
+minutes = 1
+[[tool]]
+id = "trowel"
+box = [3, 3, 1]
+follows = true
+notice = { large = 0.95, small = 0.55, tiny = 0.05 }
+damage = 0.0
+minutes = 3
+[[tool]]
+id = "brush"
+box = [1, 1, 1]
+follows = true
+notice = { large = 1.0, small = 0.9, tiny = 0.3 }
+damage = 0.0
+minutes = 4
+[[tool]]
+id = "sieve"
+sieve = true
+box = [1, 1, 1]
+notice = { large = 1.0, small = 0.9, tiny = 0.55 }
+minutes = 5
+toggle = "sieve"
+
+[[sample]]
+id = "radiocarbon"
+needs = ["charcoal", "seed"]
+minutes = 10
+[[sample]]
+id = "soil"
+minutes = 6
+[[sample]]
+id = "bone"
+minutes = 6
+
+# --- Toggles: every feature on or off by itself; presets set them together. ---------------------
+[[toggle]]
+id = "recording"
+group = "record"
+[[toggle]]
+id = "plans"
+group = "record"
+needs = ["recording"]
+[[toggle]]
+id = "photo"
+group = "record"
+needs = ["recording"]
+[[toggle]]
+id = "total_station"
+group = "record"
+default = false
+[[toggle]]
+id = "sieve"
+group = "dig"
+[[toggle]]
+id = "matrix"
+group = "stratigraphy"
+needs = ["recording"]
+default = false
+[[toggle]]
+id = "dating"
+group = "stratigraphy"
+needs = ["recording"]
+default = false
+[[toggle]]
+id = "samples"
+group = "stratigraphy"
+needs = ["recording"]
+default = false
+[[toggle]]
+id = "interpretation"
+group = "stratigraphy"
+needs = ["recording"]
+default = false
+[[toggle]]
+id = "contamination"
+group = "dig"
+[[toggle]]
+id = "sequence_warnings"
+group = "dig"
+[[toggle]]
+id = "fragile_finds"
+group = "dig"
+[[toggle]]
+id = "hints"
+group = "help"
+[[toggle]]
+id = "outlines"
+group = "help"
+[[toggle]]
+id = "human_remains"
+group = "site"
+[[toggle]]
+id = "residuality"
+group = "site"
+[[toggle]]
+id = "intrusions"
+group = "site"
+default = false
+[[toggle]]
+id = "truth_reveal"
+group = "help"
+[[toggle]]
+id = "live_score"
+group = "help"
+[[toggle]]
+id = "particles"
+group = "feel"
+[[toggle]]
+id = "sound"
+group = "feel"
+[[toggle]]
+id = "achievements"
+group = "feel"
+
+[[preset]]
+id = "light"
+toggles = { recording = false, plans = false, photo = false, total_station = false, sieve = false, matrix = false, dating = false, samples = false, interpretation = false, contamination = false, sequence_warnings = false, fragile_finds = false, hints = true, outlines = true, intrusions = false }
+[[preset]]
+id = "recording"
+toggles = { recording = true, plans = true, photo = true, total_station = false, sieve = true, matrix = false, dating = false, samples = false, interpretation = false, contamination = true, sequence_warnings = true, fragile_finds = true, hints = true, outlines = true, intrusions = false }
+[[preset]]
+id = "stratigraphy"
+toggles = { recording = true, plans = true, photo = true, total_station = true, sieve = true, matrix = true, dating = true, samples = true, interpretation = true, contamination = true, sequence_warnings = true, fragile_finds = true, hints = false, outlines = false, intrusions = true }
+
+# --- Places: the curated sites (fictional reconstructions of real kinds of site), the chance
+# --- sites, and OSM's sites through the profiles below.
+[[place]]
+id = "terramare"
+site = "terramare"
+lat = 44.5655
+lon = 10.944
+wikidata = "Q1410539"
+wikipedia = { it = "https://it.wikipedia.org/wiki/Terramare", en = "https://en.wikipedia.org/wiki/Terramare_culture" }
+refs = ["Bernabò Brea, M., Cardarelli, A., Cremaschi, M. (eds) (1997). *Le Terramare. La più antica civiltà padana*. Milano: Electa.", "Cardarelli, A. (2009). The collapse of the Terramare culture and growth of new economic and social systems during the Late Bronze Age in Italy. *Scienze dell'Antichità* 15: 449–520.", "Parco archeologico e museo all'aperto della Terramara di Montale: https://www.parcomontale.it/"]
+[[place]]
+id = "marzabotto"
+site = "marzabotto"
+lat = 44.3436
+lon = 11.205
+wikidata = "Q3316213"
+wikipedia = { it = "https://it.wikipedia.org/wiki/Kainua", en = "https://en.wikipedia.org/wiki/Marzabotto" }
+refs = ["Govi, E. (2017). Kainua-Marzabotto: the archaeological framework. *Archeologia e Calcolatori* 28.2: 87–97. https://www.archcalc.cnr.it/indice/PDF28.2/05_Govi.pdf", "Sassatelli, G., Govi, E. (eds) (2005). *Culti, forma urbana e artigianato a Marzabotto*. Bologna: Ante Quem.", "Museo Nazionale Etrusco «Pompeo Aria», Marzabotto: https://cultura.gov.it/luogo/museo-nazionale-etrusco-pompeo-aria"]
+[[place]]
+id = "bologna"
+site = "bologna"
+lat = 44.4939
+lon = 11.3428
+wikidata = "Q3136649"
+wikipedia = { it = "https://it.wikipedia.org/wiki/Storia_di_Bologna", en = "https://en.wikipedia.org/wiki/History_of_Bologna" }
+refs = ["Gelichi, S., Nepoti, S. (1993). La «maiolica arcaica» a Bologna. *Atti del Convegno Internazionale della Ceramica* XXIII, Albisola.", "Gelichi, S. (1984). La graffita arcaica. *Archeologia Medievale* XI: 149–214.", "Bocchi, F. (ed.) (1990). *I portici di Bologna e l'edilizia civile medievale*. Bologna: Grafis.", "Statuto di Bologna del 1288 (portici): Fasoli, G., Sella, P. (1939). *Statuti di Bologna dell'anno 1288*."]
+[[place]]
+id = "chance"
+site = "chance"
+kind = "chance"
+[[place]]
+id = "gobekli"
+site = "ppn"
+kind = "osm"
+lat = 37.2232
+lon = 38.9224
+wikidata = "Q214944"
+wikipedia = { it = "https://it.wikipedia.org/wiki/G%C3%B6bekli_Tepe", en = "https://en.wikipedia.org/wiki/G%C3%B6bekli_Tepe" }
+refs = ["Clare, L. (2020). Göbekli Tepe, Turkey. A brief summary of research at a new World Heritage Site (2015–2019). *e-Forschungsberichte des DAI* 2020/2: 81–88. doi:10.34780/efb.v0i2.1012", "Dietrich, O., Heun, M., Notroff, J., Schmidt, K., Zarnkow, M. (2012). The role of cult and feasting in the emergence of Neolithic communities. *Antiquity* 86: 674–695."]
+[[place]]
+id = "saqqara"
+site = "egypt"
+kind = "osm"
+lat = 29.871
+lon = 31.216
+wikidata = "Q192134"
+wikipedia = { it = "https://it.wikipedia.org/wiki/Saqqara", en = "https://en.wikipedia.org/wiki/Saqqara" }
+refs = ["Shaw, I. (ed.) (2000). *The Oxford History of Ancient Egypt*. Oxford: Oxford University Press.", "Nordström, H.-Å., Bourriau, J. (1993). Ceramic Technology: Clays and Fabrics. In Do. Arnold, J. Bourriau (eds), *An Introduction to Ancient Egyptian Pottery*. Mainz.", "Emery, V. L. (2011). Mud-Brick. *UCLA Encyclopedia of Egyptology*. https://escholarship.org/uc/item/4983w678"]
+
+# --- Period profiles for OSM's archaeological sites: the tags each one answers to. -------------
+[[profile]]
+id = "ppn-anatolia"
+site = "ppn"
+wikidata = ["Q214944"]
+civilization = ["neolithic", "prehistoric", "pre-pottery_neolithic"]
+period = ["neolithic", "stone-age", "pre-pottery_neolithic"]
+site_type = ["temple", "megalith", "enclosure", "settlement", "mound"]
+words = ["tepe", "göbekli", "gobekli", "karahan", "nevalı", "nevali", "çayönü"]
+bbox = [[35.5, 35.0, 39.5, 44.5]]
+[[profile]]
+id = "egypt"
+site = "egypt"
+wikidata = ["Q192134", "Q37200", "Q207096"]
+civilization = ["ancient_egyptian", "greek_egyptian", "roman_and_byzantine_egyptian", "egyptian"]
+period = ["predynastic_egypt", "early_dynastic_period", "old_kingdom", "middle_kingdom", "new_kingdom", "late_period", "ptolemaic_egypt"]
+site_type = ["tomb", "necropolis", "pyramid", "temple", "settlement", "city"]
+words = ["saqqara", "giza", "mastaba", "pyramid", "piramide", "kom", "tell", "dahshur", "abydos", "amarna"]
+bbox = [[22.0, 24.5, 31.7, 35.5]]
+[[profile]]
+id = "terramare"
+site = "terramare"
+civilization = ["bronze_age", "terramare"]
+period = ["bronze-age", "bronze_age"]
+words = ["terramara", "terramare"]
+bbox = [[44.3, 9.3, 45.3, 12.4]]
+weight = 0.9
+[[profile]]
+id = "etruscan"
+site = "marzabotto"
+civilization = ["etruscan", "villanovan"]
+words = ["etrusc", "kainua", "marzabotto", "tarquinia", "cerveteri"]
+[[profile]]
+id = "roman"
+site = "roman"
+civilization = ["ancient_roman", "roman", "western_roman", "roman_and_byzantine_egyptian"]
+period = ["roman_republic", "principate", "roman_empire"]
+site_type = ["roman_villa", "baths", "city", "amphitheatre", "roman_circus"]
+words = ["villa", "roman", "romana", "romano", "terme"]
+[[profile]]
+id = "medieval"
+site = "medieval"
+civilization = ["medieval", "medieval_christianity", "byzantine", "lombard"]
+site_type = ["castle", "church", "fortification"]
+words = ["castello", "castle", "pieve", "abbazia", "medieval", "medievale", "borgo"]
+[[profile]]
+id = "prehistoric"
+site = "prehistoric"
+civilization = ["prehistoric", "neolithic", "bronze_age", "iron_age", "celtic", "nuragic"]
+period = ["stone-age", "bronze-age", "iron-age"]
+site_type = ["tumulus", "megalith", "hut_circle", "settlement", "earthwork", "enclosure", "cairn", "fortification"]
+fallback = true

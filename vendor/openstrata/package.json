@@ -1,0 +1,13 @@
+{
+  "name": "openstrata",
+  "version": "0.1.0",
+  "description": "An engine for archaeological excavation games: sites made by simulating their history forward, voxels dug one by one, US sheets, the Harris matrix, dating from finds, scoring against the truth, shared digs, exports to Strata and stratigraphic software. Configured with TOML, GlassBox rules and site formation scripts.",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "repository": "github:sirmmo/openstrata",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node tools/check.mjs examples/garden"
+  }
+}
