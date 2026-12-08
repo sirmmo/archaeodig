@@ -37,6 +37,7 @@
       <div class="menu">
         <button id="btn-new" class="primary big" data-t="ui.new"></button>
         <button id="btn-resume" data-t="ui.resume" hidden></button>
+        <button id="btn-career" data-t="ui.career"></button>
         <button id="btn-online" data-t="ui.online"></button>
         <div class="row">
           <button id="btn-ach" data-t="ui.achievements"></button>
@@ -45,7 +46,7 @@
         </div>
         <div class="install-slot" data-button="ghost"></div>
       </div>
-      <p class="credits">Kenney · three.js · OpenStreetMap · Strata · <a href="https://github.com/sirmmo/archaeodig">GPL-3.0</a></p>
+      <p class="credits">Kenney · three.js · OpenStreetMap · Strata · <a href="https://github.com/sirmmo/archaeodig">GPL-3.0</a><br><small data-t="ui.not_affiliated_short"></small></p>
     </div>
   </section>
 
@@ -74,6 +75,11 @@
         <button id="btn-start" class="primary big" data-t="ui.start"></button>
       </div>
     </div>
+  </section>
+
+  <section id="career" class="screen" hidden>
+    <header class="bar"><button class="ghost" data-back data-t="ui.back"></button><h2 data-t="ui.career_title"></h2></header>
+    <div id="career-body" class="setup-body"></div>
   </section>
 
   <section id="online" class="screen" hidden>
@@ -108,7 +114,9 @@
       <div id="hover" class="hover" hidden></div>
       <div id="finds-pop" class="find-pop" hidden></div>
       <div id="burial-box" class="burial" hidden></div>
+      <div id="banter" class="banter" hidden></div>
       <div class="hud-bottom">
+        <div id="field-row" class="us-row field-row" hidden></div>
         <div id="tools" class="tools"></div>
         <div id="us-chip-row" class="us-row">
           <button id="btn-new-us" class="pill" data-t="ui.new_us"></button>

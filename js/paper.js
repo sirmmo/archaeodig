@@ -5,6 +5,8 @@
 import { app, $, t, h, download, store } from './app.js';
 import { showScreen } from './main.js';
 import { closePanel } from './panels.js';
+import { verdictCard } from './career.js';
+import { surveyCanvas } from './fieldwork.js';
 
 const pct = (x) => (x === null || x === undefined ? '—' : `${Math.round(x * 100)}`);
 
@@ -20,10 +22,11 @@ export function showPaper() {
     h('div', { class: 'total' }, h('b', {}, sc.total), t('ui.score')),
     ...Object.entries(sc.parts).filter(([, v]) => v !== null).map(([k, v]) => h('div', {}, h('b', {}, pct(v)), t(`ui.part_${k}`))));
   const authors = h('p', { class: 'authors' }, p.order.authors.map((a, i) => [i ? ', ' : '', h('b', {}, a.name)]).flat(), p.order.etAl.length ? [p.order.authors.length ? ', ' : '', 'et al.'] : '');
-  const parts = [h('h1', {}, p.title), authors, card];
+  const parts = [verdictCard(st, p), h('h1', {}, p.title), authors, card].filter(Boolean);
   for (const s of p.sections) {
     parts.push(h('h2', {}, s.h), h('div', { html: E.X ? mdHtml(s.md) : s.md }));
     if (s.svg === 'matrix') parts.push(h('figure', { html: E.D.matrixSvg(rec, { judged: sc.matrix?.judged }) }));
+    if (s.svg === 'survey') for (const x of st.geo.surveys) { const c = surveyCanvas(x.n, { palette: 'grey' }); if (c) parts.push(h('figure', {}, h('img', { class: 'survey-map', alt: '', src: c.canvas.toDataURL() }), h('figcaption', {}, `${x.n}. ${E.G.instruments[x.inst]?.name?.[app.lang] || x.inst}`))); }
   }
   parts.push(h('h2', {}, app.lang === 'it' ? 'Tavole' : 'Plates'),
     h('figure', { html: E.D.planSvg(E.G, st, rec, { pxm: 28 }) }),

@@ -35,7 +35,7 @@ export function setupOnline({ startShared, onSharedChange }) {
     const G = app.E.G;
     const site = c.osm ? c.osm.site : G.places[c.place].site;
     const nz = G.sites[site].size[2];
-    const dig = { place: c.osm ? null : c.place, site, meta: c.osm?.meta || null, seed: `${c.osm ? c.osm.meta.id : c.place}|${c.seed || Math.random().toString(36).slice(2, 8)}`, preset: c.preset === 'custom' ? null : c.preset, toggles: c.toggles, size: [76, 76, nz] };
+    const dig = { place: c.osm ? null : c.place, site, meta: c.osm?.meta || null, seed: `${c.osm ? c.osm.meta.id : c.place}|${c.seed || Math.random().toString(36).slice(2, 8)}`, preset: c.preset === 'custom' ? null : c.preset, toggles: c.toggles, size: [76, 76, nz], ...(c.mission ? { mission: c.mission } : {}) };
     try {
       const coop = make();
       const room = await coop.host(dig);

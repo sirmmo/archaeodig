@@ -12,8 +12,13 @@ import { openPanel, refreshPanel, closePanel, panelList } from './panels.js';
 import { showPaper } from './paper.js';
 import { setupOsm } from './osmui.js';
 import { setupOnline } from './net.js';
+import { FIELD_TOOLS, FIELD_ICONS, fieldTools, fieldFunded, fieldTap, fieldAfter, syncAll, renderBar, drawPreview, syncMachines, stripRun, fw } from './fieldwork.js';
+import { showCareer } from './career.js';
 
-const TOOLS = ['mattock', 'shovel', 'trowel', 'brush'];
+const HAND = ['mattock', 'shovel', 'trowel', 'brush'];
+/** The tools on the bar: the hand tools, then the fieldwork the dig's toggles allow. */
+const toolsNow = () => [...HAND, ...(app.st ? fieldTools() : [])];
+const funded = (id) => (HAND.includes(id) ? app.E.funded(app.st, 'tool', id) : fieldFunded(id));
 export const SLOTS = ['soil', 'sand', 'gravel', 'stone', 'brick', 'mudbrick', 'wood', 'ash', 'clay', 'rubble', 'turf'];
 const ICONS = {
   mattock: '<path d="M6 25 19 12M14 7c4-3 10-3 13 1-4-1-8 0-11 3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
@@ -41,7 +46,7 @@ async function boot() {
   if (params.get('room')) { showScreen('online'); $('#on-code').value = params.get('room'); }
   window.WavedashHook?.ready();
   // A hook for tests and scripts: the engine, the dig, the view.
-  window.__archaeodig = { app, act: (c) => doCmd(c), start: startDig, showScreen, tap: digAt, openPanel, endSeason };
+  window.__archaeodig = { app, act: (c) => doCmd(c), start: startDig, showScreen, tap: digAt, openPanel, endSeason, fw, setTool: (id) => { app.tool = id; renderTools(); drawPreview(); syncMachines(); }, career: showCareer, fieldTap, stripLine: (a, b, assist, one) => { fw.line = { a, b }; fw.running = false; drawPreview(); stripRun(assist, one); } };
 }
 
 function setLang(lang) {
@@ -62,7 +67,8 @@ export function showScreen(id) {
 }
 
 function wireTitle() {
-  $('#btn-new').onclick = () => { showScreen('setup'); if (!$('#seed').value) $('#seed').value = randomSeed(); };
+  $('#btn-new').onclick = () => { app.choice.mission = null; showScreen('setup'); if (!$('#seed').value) $('#seed').value = randomSeed(); };
+  $('#btn-career').onclick = () => showCareer();
   $('#btn-online').onclick = () => showScreen('online');
   $('#btn-lang').onclick = () => setLang(app.lang === 'it' ? 'en' : 'it');
   $('#btn-ach').onclick = () => window.openachievements?.showList?.() ?? window.openachievements?.toggleList?.();
@@ -114,7 +120,7 @@ function wireSetup() {
   $('#btn-start').onclick = () => {
     const c = app.choice;
     c.seed = $('#seed').value.trim() || randomSeed();
-    startDig({ place: c.osm ? null : c.place, site: c.osm?.site, meta: c.osm?.meta, seed: c.osm ? `${c.osm.meta.id}|${c.seed}` : c.seed, preset: c.preset === 'custom' ? null : c.preset, toggles: c.toggles });
+    startDig({ place: c.osm ? null : c.place, site: c.osm?.site, meta: c.osm?.meta, seed: c.osm ? `${c.osm.meta.id}|${c.seed}` : c.seed, preset: c.preset === 'custom' ? null : c.preset, toggles: c.toggles, mission: c.mission || undefined });
   };
   renderSites();
   renderPresets();
@@ -209,6 +215,9 @@ async function enterDig(st) {
   app.view.setDig(app.E, st);
   sound.set(st.toggles.sound !== false);
   app.tool = st.toggles.recording ? 'trowel' : 'shovel';
+  if (!funded(app.tool)) app.tool = HAND.find(funded) || app.tool;
+  fw.show = null; fw.line = null; fw.a = null; fw.running = false; fw.banter = [];
+  syncAll();
   showScreen('dig');
   app.view.resize();
   renderTools();
@@ -224,13 +233,16 @@ async function enterDig(st) {
 
 // ---------------------------------------------------------------------------------------------
 // The HUD.
+export function renderToolsLater() { renderTools(); }
 function renderTools() {
   const box = $('#tools');
   box.replaceChildren();
-  TOOLS.forEach((id, k) => {
-    box.append(h('button', { class: 'tool', 'aria-pressed': String(app.tool === id), title: t(`ui.tool_${id}_tip`), onclick: () => { app.tool = id; renderTools(); } },
-      h('span', { html: `<svg viewBox="0 0 32 32">${ICONS[id]}</svg>` }), t(`ui.tool_${id}`), h('kbd', {}, String(k + 1))));
+  toolsNow().forEach((id, k) => {
+    const ok = funded(id);
+    box.append(h('button', { class: `tool${ok ? '' : ' locked'}`, 'aria-pressed': String(app.tool === id), title: ok ? t(`ui.tool_${id}_tip`) : t('ui.not_funded'), onclick: () => { if (!ok) { toast(t('ui.not_funded'), true); return; } app.tool = id; fw.pending = null; renderTools(); drawPreview(); syncMachines(); } },
+      h('span', { html: `<svg viewBox="0 0 32 32">${ICONS[id] || FIELD_ICONS[id]}</svg>` }), ok ? t(`ui.tool_${id}`) : `🔒 ${t(`ui.tool_${id}`)}`, h('kbd', {}, k < 9 ? String(k + 1) : '')));
   });
+  renderBar();
   const T = app.st.toggles;
   $('#us-chip-row').hidden = !T.recording;
   $('#btn-new-us').onclick = () => { pendingNew = true; toast(t('ui.new_us')); };
@@ -258,9 +270,10 @@ export function updateHud() {
   const rec = app.E.record(st, { lang: app.lang });
   $('#site-name').textContent = rec.site.name;
   $('#site-chip').onclick = () => ask(`<h3>${rec.site.name}</h3><p>${rec.site.note || ''}</p><p><i>${rec.site.kind === 'osm' ? t('ui.osm_note') : t('ui.fictional_note')}</i></p>${linksOf(rec.site)}`);
-  const m = st.minutes;
+  const m = Math.round(st.minutes);
   const day = Math.floor(m / 480) + 1; const mins = (m % 480) + 8 * 60;
-  $('#clock').textContent = t('ui.time', { d: day, h: `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}` });
+  $('#clock').textContent = `${t('ui.time', { d: day, h: `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}` })}${st.grant ? ` / ${st.grant.days}` : ''}`;
+  $('#clock').classList.toggle('warn', !!(st.grant && app.E.seasonOver(st)));
   const ls = $('#live-score');
   ls.hidden = !st.toggles.live_score;
   if (!ls.hidden) { const sc = app.E.score(st); ls.textContent = `${t('ui.score')} ${sc.total}`; }
@@ -284,12 +297,14 @@ let pendingDig = null;
 function onKey(e) {
   if ($('#dig').hidden || /input|textarea|select/i.test(e.target.tagName)) return;
   const k = Number(e.key);
-  if (k >= 1 && k <= 4) { app.tool = TOOLS[k - 1]; renderTools(); }
+  const list = toolsNow();
+  if (k >= 1 && k <= list.length && funded(list[k - 1])) { app.tool = list[k - 1]; renderTools(); drawPreview(); syncMachines(); }
   if (e.key === 'n' && app.st.toggles.recording) { pendingNew = true; toast(t('ui.new_us')); }
   if (e.key === 'Escape') closePanel();
 }
 function onTap(x, y, button) {
   if (button === 2 || !app.st || app.st.ended) return;
+  if (FIELD_TOOLS.includes(app.tool) || fw.pending) { fieldTap(x, y); return; }
   const fk = app.view.pickFind(x, y);
   if (fk) { liftFind(fk); return; }
   const p = app.view.pick(x, y);
@@ -342,18 +357,25 @@ export function doCmd(c) {
   afterCmd(r, c, app.seat);
   return r;
 }
+const FIELD_CMDS = ['survey', 'process', 'mark', 'unmark', 'detect', 'auger', 'strip', 'drive', 'heap', 'operate'];
 export function afterCmd(r, c, seat) {
   const mine = seat === app.seat;
   const st = app.st;
   if (!r) return;
+  if (c && FIELD_CMDS.includes(c.t)) {
+    fieldAfter(r, c, mine);
+    if (r.ok) { if (c.t === 'detect' && c.heap !== undefined) syncFinds(); updateHud(); if (app.panel) refreshPanel(); if (mine) save(); }
+    return;
+  }
   if (!r.ok) {
     if (!mine) return;
-    const msg = { 'human-remains': 'ui.warn_human', 'find-on-top': 'ui.warn_find_on_top', 'outside-trench': 'ui.warn_outside', 'not-exposed': 'ui.warn_not_exposed', 'record-first': 'ui.warn_record_first', 'nothing-to-date': 'ui.sample_nothing' }[r.msg];
+    const msg = { 'human-remains': 'ui.warn_human', 'find-on-top': 'ui.warn_find_on_top', 'outside-trench': 'ui.warn_outside', 'not-exposed': 'ui.warn_not_exposed', 'record-first': 'ui.warn_record_first', 'nothing-to-date': 'ui.sample_nothing', 'not-funded': 'ui.not_funded', 'season-over': 'ui.season_over', 'under-spoil': 'ui.machine_under_spoil', 'swing-radius': 'ui.machine_swing_dig' }[r.msg];
     if (msg) { toast(t(msg), true); sound.warn(); }
     return;
   }
   if (c?.t === 'dig') {
     app.view.update(r.removed);
+    fieldAfter(r, c, mine);
     if (st.toggles.particles !== false) app.view.burst(r.removed);
     if (mine) {
       sound.dig(c.tool);

@@ -7,6 +7,8 @@ import { app, $, t, h, toast, years, named, hex, download } from './app.js';
 import { doCmd, thumb } from './main.js';
 import { renderThumb } from '../vendor/openstrata/src/models.js';
 import { parseColour, colourHex, HUES } from '../vendor/openstrata/src/colour.js';
+import { surveyPanel, machinePanel, surveyOn } from './fieldwork.js';
+import { missionPanel } from './career.js';
 
 const INTERPS = ['natural', 'topsoil', 'backfill', 'occupation', 'dump', 'aeolian', 'flood', 'slope', 'bank', 'floor', 'street', 'hearth', 'wall', 'enclosure-wall', 'pillar', 'mastaba',
   'collapse', 'burnt-layer', 'pit-fill', 'cesspit-fill', 'well-fill', 'shaft-fill', 'ditch-fill', 'foundation-fill', 'robber-fill', 'grave-fill', 'post-pipe', 'post-packing', 'portico-footing',
@@ -19,6 +21,9 @@ const RELS = ['above', 'below', 'cuts', 'cut_by', 'fills', 'filled_by', 'abuts',
 export function panelList() {
   const T = app.st.toggles;
   const out = [];
+  if (app.st.mission && T.missions) out.push({ id: 'mission', label: t('ui.panel_mission') });
+  if (surveyOn() || T.auger || T.metal_detector) out.push({ id: 'survey', label: t('ui.panel_survey') });
+  if (T.machines) out.push({ id: 'machines', label: t('ui.panel_machines') });
   if (T.recording) out.push({ id: 'us', label: t('ui.panel_us') });
   out.push({ id: 'finds', label: T.recording ? t('ui.panel_finds') : t('ui.panel_collection') });
   if (T.matrix) out.push({ id: 'matrix', label: t('ui.panel_matrix') });
@@ -47,7 +52,7 @@ export function closePanel() {
 /** Redraws the open panel (`light`: only cheap parts, after a dig). */
 export function refreshPanel(light = false) {
   if (!app.panel || !app.st) return;
-  if (light && ['matrix', 'phases', 'export', 'diary', 'players'].includes(app.panel)) return;
+  if (light && ['matrix', 'phases', 'export', 'diary', 'players', 'survey', 'mission'].includes(app.panel)) return;
   const def = panelList().find((p) => p.id === app.panel);
   if (!def) { closePanel(); return; }
   $('#drawer-title').textContent = def.label;
@@ -64,6 +69,9 @@ const truthOf = (u) => app.E.trueUnitOf(app.st, u);
 
 // ---------------------------------------------------------------------------------------------
 const RENDER = {
+  survey() { return surveyPanel(() => refreshPanel()); },
+  machines() { return machinePanel(); },
+  mission() { return missionPanel(); },
   us() {
     const st = app.st;
     const me = st.players[app.seat];

@@ -68,7 +68,7 @@ textarea { font-family: var(--mono); width: 100%; min-height: 5em; resize: verti
 .credits a { color: #e8c99a; }
 
 /* --- Setup ------------------------------------------------------------------------------------- */
-#setup, #online { background: var(--paper); overflow-y: auto; }
+#setup, #online, #career { background: var(--paper); overflow-y: auto; }
 .bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 0.8rem; padding: calc(0.6rem + var(--safe-t)) 1rem 0.6rem; background: var(--paper); border-bottom: 2px solid var(--ink); }
 .bar h2 { margin: 0; font-family: var(--serif); font-size: 1.5rem; }
 .setup-body { max-width: 1060px; margin: 0 auto; padding: 1rem 1rem 6rem; }
@@ -248,3 +248,51 @@ dialog menu { display: flex; gap: 0.5rem; justify-content: flex-end; padding: 0;
   .exports { grid-template-columns: 1fr; }
 }
 @media (hover: none) { .hover { display: none !important; } }
+
+/* --- Fieldwork: sensors, machines, missions ------------------------------------------------------ */
+.tools { max-width: 100%; overflow-x: auto; scrollbar-width: thin; }
+.tool.locked { opacity: 0.55; }
+.field-row { margin-bottom: 0.3rem; }
+.field-row .pill input[type="range"] { accent-color: var(--terra); }
+.pill.primary { background: var(--terra); color: #fff8ea; }
+.pill.warn { background: #f6d2c4; }
+.pill.note { font-weight: 500; font-size: 0.85rem; }
+.pill[aria-pressed="true"] { background: #ffe2a8; }
+.banter { position: absolute; left: 50%; transform: translateX(-50%); bottom: 11.5rem; background: #fff8e8; border: 1.5px solid var(--ink); border-radius: 12px; padding: 0.4rem 0.8rem; box-shadow: var(--shadow); max-width: min(30rem, 92vw); font-style: italic; z-index: 4; }
+.inst { border: 1.5px solid #c9b99a; border-radius: 10px; padding: 0.45rem 0.6rem; margin: 0.4rem 0; display: grid; gap: 0.2rem; background: #fffaf0; }
+.inst.locked { opacity: 0.6; }
+.inst .row, #drawer-body .row { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+.survey { border-top: 1px dashed #c9b99a; padding: 0.5rem 0; display: grid; gap: 0.35rem; }
+.survey-head { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
+.survey-map, .radargram { width: 100%; image-rendering: pixelated; border: 1px solid var(--ink); background: #e9e1d0; }
+.radargram { height: 140px; }
+label.slider { display: grid; gap: 0.15rem; font-size: 0.88rem; }
+.core .svgbox { max-height: 260px; overflow: auto; }
+.verdict { border: 2px solid var(--ink); border-radius: 14px; padding: 0.8rem 1rem; background: #fff6dc; margin-bottom: 1rem; }
+.verdict.grade-excellent { background: #e6f5dc; } .verdict.grade-poor { background: #f8e0d6; }
+.verdict .grade b { font-size: 1.4rem; font-family: var(--serif); }
+.meter { display: inline-block; width: 5rem; height: 0.55rem; border: 1px solid var(--ink); border-radius: 4px; vertical-align: middle; background: #fff; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--terra); }
+.objectives li, .verdict li { margin: 0.25rem 0; }
+.affiliation { font-size: 0.78rem; opacity: 0.75; font-style: italic; }
+.reps { display: grid; gap: 0.3rem; max-width: 34rem; }
+.rep { display: grid; grid-template-columns: minmax(9rem, 1fr) 8rem 2rem; gap: 0.5rem; align-items: center; font-size: 0.9rem; }
+.rep .bar { display: block; height: 0.6rem; border: 1px solid var(--ink); border-radius: 4px; background: #fff; overflow: hidden; }
+.rep .bar b { display: block; height: 100%; background: var(--terra); }
+.cards.missions .card { text-align: left; }
+.card.mission .body { display: grid; gap: 0.25rem; }
+.card.mission.locked { opacity: 0.65; }
+.tag.ok { background: #d6efc9; } .tag.lock { background: #f3dccf; }
+.cv li { margin: 0.35rem 0; }
+#dialog ul.kit { padding-left: 1.1rem; }
+#clock.warn { background: #f6d2c4; }
+@media (max-width: 760px) {
+  .banter { bottom: 13rem; font-size: 0.85rem; }
+  .rep { grid-template-columns: 1fr 5rem 2rem; }
+  .field-row .pill { font-size: 0.8rem; padding: 0.2em 0.6em; }
+}
+#hud:has(#field-row:not([hidden])) .toast { transform: translate(-50%, -3.2rem); }
+.find-pop .svgbox { max-height: 50vh; overflow: auto; background: #fffaf0; }
+#career-body h3 { font-family: var(--serif); font-size: 1.3rem; margin: 1.2rem 0 0.5rem; }
+.reps, .cv { background: #fffaf0; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 12px; padding: 0.7rem 0.9rem; }
+.cv { padding-left: 2rem; }
