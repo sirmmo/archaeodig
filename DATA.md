@@ -6,6 +6,12 @@ written as formation scripts (`game/sites/*.sfp`) and run by OpenStrata's simula
 stratigraphy you dig is generated from a seed and belongs to no real site. Date ranges marked
 *approx.* are deliberately wide where the literature varies; corrections are welcome.
 
+The scripts' lengths are in units of 25 cm (`unit` in `game/game.toml`); the voxels are 12.5 cm
+(`voxel`, `game/params.toml`). A few sizes were made a little bigger with the finer grid, for the
+features to read: Göbekli Tepe's enclosure (radius 3.25 m, its pillars 2.5 m, the central ones
+3 m), the lined wells of Bologna and of the Roman villa (radius 0.55 m) and of Marzabotto's houses
+(0.5 m).
+
 ## The terramara (`sites/terramare.sfp`)
 
 Phases: Middle Bronze Age 1 (c. 1650–1550 BC), Middle Bronze Age 2–3 (1550–1350), Recent Bronze Age

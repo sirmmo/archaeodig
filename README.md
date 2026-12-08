@@ -50,9 +50,15 @@ from the literature (see [DATA.md](DATA.md)).
   sequence, fragile finds, hints, layer outlines, burials, residual and intrusive material, the
   truth at the end, the live score, flying clods, sounds, achievements.
 
-The tools: the **mattock** (fast, 3×3, breaks things), the **shovel**, the **trowel** (follows the
-layer you touch), the **brush** (one voxel, nothing escapes), and the **sieve** for the soil of each
-US. Dig across a boundary and the soil and finds of two layers end up in one bag; take an older
+The tools: the **mattock** (fast, 75 cm square and 25 cm deep, breaks things), the **shovel** (50 cm),
+the **trowel** (a 75 cm scrape a voxel deep, following the layer you touch), the **brush** (a hand's
+breadth, nothing escapes), and the **sieve** for the soil of each US. The voxels are 12.5 cm
+(`voxel` in `game/params.toml`; the sites' scripts are written in 25 cm units, so they keep their
+size in metres on any grid): small enough that a posthole is a round hole with its post-pipe, a
+pit has sloping sides and tip lines in its fill, a wall its faces, courses and footing, a robber
+trench follows it, a well its lining, a pillar at Göbekli Tepe its T-shaped head, a mastaba its
+mudbrick courses. A dig saved on the old 25 cm grid cannot be replayed on this one: the game says
+so and starts afresh. Dig across a boundary and the soil and finds of two layers end up in one bag; take an older
 layer while a later one still stands beside it and you are out of sequence. That is the lesson of
 stratigraphic excavation, and the game shows it and scores it.
 
