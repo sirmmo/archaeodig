@@ -327,7 +327,7 @@ export function generateSite(G, siteId, seed, opts = {}) {
    * Tip lines: a fill thrown in from one side lies in sloping lenses. A tone, not units: the
    * lines show in a section of the fill, the fill is one context.
    */
-  function tipLines(cells, strength = -16) {
+  function tipLines(cells, strength = 22) {
     if (!cells.length) return;
     const a = rand(r) * TAU; const ca = Math.cos(a); const sa = Math.sin(a);
     const slope = 0.45 + rand(r) * 0.35;
@@ -337,8 +337,9 @@ export function generateSite(G, siteId, seed, opts = {}) {
       const x = i % nx; const y = Math.floor(i / nx) % ny; const z = Math.floor(i / nxy);
       const s = z + slope * (x * ca + y * sa) + off;
       const m = ((s % period) + period) % period;
+      // A thin lens, lighter (or darker), and the darker silt it settled on below it.
       if (m < 1) S.tone[i] = strength;
-      else if (m < 2 && period > 4) S.tone[i] = Math.round(-strength * 0.35);
+      else if (m < 2) S.tone[i] = Math.round(-Math.abs(strength) * 0.6);
     }
   }
   /** Fills a cut, bottom to top, with one or more soils; each fills the cut, each later one lies above the one before. */
@@ -790,7 +791,7 @@ export function generateSite(G, siteId, seed, opts = {}) {
         const u = newUnit('deposit', o.soil, { verb: 'dump', interp: o.interp || 'dump' });
         const d = blob(cx, cy, rad, 0.15);
         const cells = deposit(u, o.soil, (x, y) => { const dd = d(x, y); return dd >= 1 ? 0 : hgt * (1 - dd * dd) * (0.8 + 0.4 * noise(nseed + u.id, x, y, L(4))); }, null, { over: true });
-        tipLines(cells, -12);
+        tipLines(cells, 16);
         scatterFinds(u.id, cells, o.finds);
       }
     },

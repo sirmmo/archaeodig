@@ -505,9 +505,13 @@ export function createView(THREE, canvas, opts = {}) {
       const m = findModel(THREE, f.model, f.color);
       const size = (f.size || 0.22) / vx;
       m.scale.setScalar(size);
-      // As it lay: turned about its own axis, then tipped with the surface it lay on.
-      m.quaternion.setFromAxisAngle(up3, f.spin ?? hash3(f.x, f.y, f.z) * 6.28);
-      g.add(m);
+      // As it lay: a sherd on its back (the model stands up), turned about the vertical, then
+      // tipped with the surface it lay on.
+      const holder = new THREE.Group();
+      if (f.model === 'sherd' || f.model === 'pottery') { m.rotation.x = 2.44; m.position.y = 0.22 * size; }
+      holder.add(m);
+      holder.quaternion.setFromAxisAngle(up3, f.spin ?? hash3(f.x, f.y, f.z) * 6.28);
+      g.add(holder);
       const ring = new THREE.Mesh(new THREE.RingGeometry(0.47 * size, 0.56 * size, 24), new THREE.MeshBasicMaterial({ color: f.ring || 0xffe08a, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
       ring.rotation.x = -Math.PI / 2; ring.position.y = -0.36 * size;
       g.add(ring);
