@@ -1,7 +1,7 @@
 # ArchaeoDig on the OpenStrata engine (https://github.com/sirmmo/openstrata). The soils and the
 # finds are in their own files; the sites' histories are the formation scripts in sites/; GlassBox
 # rules (formation.gbx) spread the debris of a phase's life over the site while it is lived in.
-include = ["soils.toml", "finds.toml"]
+include = ["soils.toml", "finds.toml", "fieldwork.toml", "missions.toml"]
 scripts = ["formation.gbx", "sites/processes.sfp", "sites/terramare.sfp", "sites/marzabotto.sfp", "sites/bologna.sfp", "sites/ppn.sfp", "sites/egypt.sfp", "sites/generic.sfp", "sites/chance.sfp"]
 units = ["house", "hearth", "midden", "workshop", "street", "enclosure", "tomb", "well", "posthole", "kiln", "stable"]
 
@@ -27,6 +27,8 @@ matrix = $w_matrix
 dating = $w_dating
 finds = $w_finds
 sequence_penalty = $sequence_penalty
+survey = $w_survey
+machining = $w_machining
 
 [[map]]
 id = "Debris"
@@ -86,6 +88,15 @@ minutes = 6
 [[sample]]
 id = "bone"
 minutes = 6
+specialist = "zooarchaeology"
+[[sample]]
+id = "pottery"
+minutes = 15
+specialist = "pottery"
+[[sample]]
+id = "botany"
+minutes = 20
+specialist = "palaeobotany"
 
 # --- Toggles: every feature on or off by itself; presets set them together. ---------------------
 [[toggle]]
@@ -166,16 +177,72 @@ group = "feel"
 [[toggle]]
 id = "achievements"
 group = "feel"
+# --- Ground sensors (geophysical survey, the metal detector, the auger) ---------------------------
+[[toggle]]
+id = "magnetometry"
+group = "survey"
+default = false
+[[toggle]]
+id = "resistance"
+group = "survey"
+default = false
+[[toggle]]
+id = "gpr"
+group = "survey"
+default = false
+[[toggle]]
+id = "metal_detector"
+group = "survey"
+default = false
+[[toggle]]
+id = "auger"
+group = "survey"
+default = false
+[[toggle]]
+id = "survey_processing"
+group = "survey"
+default = false
+[[toggle]]
+id = "survey_scoring"
+group = "survey"
+default = false
+# --- Machines -------------------------------------------------------------------------------------
+[[toggle]]
+id = "machines"
+group = "machines"
+default = false
+[[toggle]]
+id = "machine_assist"
+group = "machines"
+needs = ["machines"]
+default = false
+[[toggle]]
+id = "machine_manual"
+group = "machines"
+needs = ["machines"]
+default = false
+[[toggle]]
+id = "banter"
+group = "machines"
+needs = ["machines"]
+# --- Missions and funding -------------------------------------------------------------------------
+[[toggle]]
+id = "missions"
+group = "missions"
+default = false
+[[toggle]]
+id = "funding_limits"
+group = "missions"
 
 [[preset]]
 id = "light"
-toggles = { recording = false, plans = false, photo = false, total_station = false, sieve = false, matrix = false, dating = false, samples = false, interpretation = false, contamination = false, sequence_warnings = false, fragile_finds = false, hints = true, outlines = true, intrusions = false }
+toggles = { recording = false, plans = false, photo = false, total_station = false, sieve = false, matrix = false, dating = false, samples = false, interpretation = false, contamination = false, sequence_warnings = false, fragile_finds = false, hints = true, outlines = true, intrusions = false, magnetometry = true, resistance = false, gpr = false, metal_detector = false, auger = false, survey_processing = false, survey_scoring = false, machines = true, machine_assist = true, machine_manual = false, missions = false }
 [[preset]]
 id = "recording"
-toggles = { recording = true, plans = true, photo = true, total_station = false, sieve = true, matrix = false, dating = false, samples = false, interpretation = false, contamination = true, sequence_warnings = true, fragile_finds = true, hints = true, outlines = true, intrusions = false }
+toggles = { recording = true, plans = true, photo = true, total_station = false, sieve = true, matrix = false, dating = false, samples = false, interpretation = false, contamination = true, sequence_warnings = true, fragile_finds = true, hints = true, outlines = true, intrusions = false, magnetometry = true, resistance = true, gpr = true, metal_detector = true, auger = true, survey_processing = false, survey_scoring = false, machines = true, machine_assist = true, machine_manual = false, missions = true }
 [[preset]]
 id = "stratigraphy"
-toggles = { recording = true, plans = true, photo = true, total_station = true, sieve = true, matrix = true, dating = true, samples = true, interpretation = true, contamination = true, sequence_warnings = true, fragile_finds = true, hints = false, outlines = false, intrusions = true }
+toggles = { recording = true, plans = true, photo = true, total_station = true, sieve = true, matrix = true, dating = true, samples = true, interpretation = true, contamination = true, sequence_warnings = true, fragile_finds = true, hints = false, outlines = false, intrusions = true, magnetometry = true, resistance = true, gpr = true, metal_detector = true, auger = true, survey_processing = true, survey_scoring = true, machines = true, machine_assist = false, machine_manual = true, missions = true }
 
 # --- Places: the curated sites (fictional reconstructions of real kinds of site), the chance
 # --- sites, and OSM's sites through the profiles below.

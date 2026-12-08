@@ -12,3 +12,5 @@ w_matrix = 25
 w_dating = 10
 w_finds = 15
 sequence_penalty = 2
+w_survey = 10              # the survey's interpretations and the trenches' placing (with survey scoring on)
+w_machining = 20           # machining without truncating the archaeology (when a machine was used)

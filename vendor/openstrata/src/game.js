@@ -42,7 +42,20 @@ export const DEFAULTS = {
   score: { boundary: 25, recording: 25, matrix: 25, dating: 10, finds: 15, sequence_penalty: 2, mixed_threshold: 0.75 },
   tool: { box: null, size: null, follows: false, notice: { large: 0.9, small: 0.5, tiny: 0.05 }, damage: 0, minutes: 1, sieve: false },
   formation: { places: 4, residual: 0.15, intrusive: 0.01, oldwood: 120, c14_sigma: 35 },
+  // Machines and the ground they work: units laid down from `modern` on are overburden (with the
+  // topsoil); a trench `open` metres deep stops the tracks, which collapse its edges within `edge`
+  // metres; spoil bulks up by `bulking`.
+  fieldwork: { modern: 1800, open: 0.3, edge: 0.5, bulking: 1.25 },
+  instrument: { kind: null, spacing: [1], interval: 0.25, minutes: 0.05, setup: 10, depth: 1.5, probe: 0.5, noise: null, toggle: null },
+  machine: { model: 'excavator', bucket: 1.5, spit: 0.1, reach: 6, body: [2.3, 3.6], tail: 1.8, minutes: 0.3, toggle: null },
 };
+DEFAULTS.score.survey = 10;
+DEFAULTS.score.machining = 15;
+
+/** Kinds of geophysical instrument the engine models (src/geophysics.js). */
+export const INSTRUMENTS = ['mag', 'res', 'gpr', 'metal', 'auger', 'core'];
+/** Kinds of a mission's objectives (src/missions.js). */
+export const OBJECTIVES = ['phase-date', 'sequence', 'feature', 'locate', 'finds', 'strip', 'survey', 'deadline', 'score'];
 
 /** Reads a game folder. `read(name)` gives a file's text (or a promise of it). */
 export async function loadGame(read, opts = {}) {
@@ -86,6 +99,7 @@ export async function loadGame(read, opts = {}) {
   if (!isNum(G.game.unit) || G.game.unit <= 0 || G.game.unit > 10) errors.push(`game.toml: game.unit: ${JSON.stringify(G.game.unit)}: the scripts' unit of length in metres`);
   G.score = { ...DEFAULTS.score, ...(root.score || {}) };
   G.formation = { ...DEFAULTS.formation, ...(root.formation || {}) };
+  G.fieldwork = { ...DEFAULTS.fieldwork, ...(root.fieldwork || {}) };
   G.language = G.game.language;
   G.languages = list(G.game.languages);
   G.hues = all('hue').length ? all('hue').map((h) => h.x) : HUES;
@@ -101,9 +115,17 @@ export async function loadGame(read, opts = {}) {
       if (!m) { bad(it, 'inclusions', `${JSON.stringify(s)}: write inclusions as name:share, e.g. "charcoal:0.03"`); continue; }
       inclusions.push({ id: m[1], share: Number(m[2]) });
     }
+    // Physical properties for the geophysics, when the soil sets them (the rest come from its
+    // texture, material and interpretation: src/geophysics.js).
+    const geo = {};
+    for (const k of ['magnetic', 'resistivity', 'permittivity', 'density']) {
+      if (x[k] === undefined) continue;
+      if (!isNum(x[k]) || x[k] < (k === 'magnetic' ? -100 : 0.01)) bad(it, k, `${k} is a number (${k === 'magnetic' ? 'volume susceptibility in 10⁻⁵ SI' : k === 'resistivity' ? 'ohm metres' : k === 'permittivity' ? 'relative, 1 for air' : 'g/cm³'})`);
+      else geo[k] = x[k];
+    }
     return {
       name: text(x.name) || { it: x.id, en: x.id }, colour, rgb: colourRgb(colour, G.hues), texture: x.texture || 'silt',
-      compaction: x.compaction || 'medium', inclusions, material: x.material || 'soil', kind: x.kind || null, interp: x.interp || null,
+      compaction: x.compaction || 'medium', inclusions, material: x.material || 'soil', kind: x.kind || null, interp: x.interp || null, geo,
     };
   });
   G.inclusions = declare('inclusion', (x) => ({ name: text(x.name) || { it: x.id, en: x.id }, rgb: colourRgb(parseColour(x.colour) || { hue: 'NE', value: 2, chroma: 0 }, G.hues), sample: x.sample || null }));
@@ -116,6 +138,9 @@ export async function loadGame(read, opts = {}) {
       category: x.category, name: text(x.name) || { it: x.id, en: x.id }, from: x.from, to: x.to, size: x.size || 'small',
       material: x.material || null, culture: x.culture || null, model: x.model || x.category, color: x.color || '#8a7560',
       wk: isObj(x.wk) ? x.wk : null, c14: x.c14 === true || x.category === 'seed' || x.category === 'charcoal', note: text(x.note),
+      // Metal, for the metal detector and the magnetometer: iron is ferrous (a dipole in the
+      // magnetometry), bronze, silver, gold, copper and lead are not.
+      metal: x.metal !== undefined ? (x.metal || null) : (['iron', 'steel'].includes(x.material) ? 'ferrous' : ['bronze', 'silver', 'gold', 'copper', 'lead', 'brass'].includes(x.material) || ['coin', 'metal'].includes(x.category) ? 'non-ferrous' : null),
     };
   });
   G.findsets = declare('findset', (x, it) => {
@@ -151,7 +176,23 @@ export async function loadGame(read, opts = {}) {
   });
   if (!Object.keys(G.tools).length) errors.push('game.toml: a game needs at least one [[tool]]');
 
-  G.samples = declare('sample', (x) => ({ needs: list(x.needs), minutes: x.minutes || 10, toggle: x.toggle || 'samples' }));
+  G.samples = declare('sample', (x) => ({ needs: list(x.needs), minutes: x.minutes || 10, toggle: x.toggle || 'samples', specialist: x.specialist || null }));
+
+  // Geophysical instruments and coring (src/geophysics.js): each of a kind the engine models.
+  G.instruments = declare('instrument', (x, it) => {
+    const t = { ...DEFAULTS.instrument, ...x };
+    if (!INSTRUMENTS.includes(t.kind)) bad(it, 'kind', `kind is one of ${INSTRUMENTS.join(', ')}`);
+    const spacing = list(t.spacing).filter((n) => isNum(n) && n > 0 && n <= 4);
+    if (!spacing.length) bad(it, 'spacing', 'line spacings in metres, above 0 and at most 4');
+    return { name: text(x.name), kind: t.kind, spacing, interval: t.interval, minutes: t.minutes, setup: t.setup, depth: t.depth, probe: t.probe, noise: t.noise, toggle: t.toggle || null };
+  });
+  // Machines (src/machines.js): a tracked excavator with its toothless ditching bucket.
+  G.machines = declare('machine', (x, it) => {
+    const t = { ...DEFAULTS.machine, ...x };
+    for (const k of ['bucket', 'spit', 'reach', 'tail', 'minutes']) if (!isNum(t[k]) || t[k] <= 0) bad(it, k, `${k} is a number above 0 (metres, or minutes a square metre a spit)`);
+    if (!Array.isArray(t.body) || t.body.length !== 2 || !t.body.every((n) => isNum(n) && n > 0)) bad(it, 'body', 'body is [width, length] of the tracks, in metres');
+    return { name: text(x.name), model: t.model, bucket: t.bucket, spit: t.spit, reach: t.reach, body: t.body, tail: t.tail, minutes: t.minutes, toggle: t.toggle || null };
+  });
 
   G.toggles = declare('toggle', (x) => ({ default: x.default !== false, group: x.group || 'game', needs: list(x.needs) }));
   for (const t of Object.values(G.toggles)) for (const n of t.needs) if (!G.toggles[n]) errors.push(`game.toml: toggle ${t.id}: needs ${n}, which is not a toggle`);
@@ -175,6 +216,29 @@ export async function loadGame(read, opts = {}) {
     site: x.site || x.id, weight: x.weight ?? 1, civilization: list(x.civilization), site_type: list(x.site_type), period: list(x.period),
     words: list(x.words), wikidata: list(x.wikidata), bbox: list(x.bbox), refs: list(x.refs), fallback: x.fallback === true,
   }));
+
+  // Missions (src/missions.js): funding tiers (what a grant pays for), institutions, funding
+  // programmes, and the missions themselves (an institution, a site, a question, a season, a grant).
+  G.tiers = declare('tier', (x) => ({
+    name: text(x.name), rank: x.rank ?? 0, tools: x.tools ? list(x.tools) : null, instruments: x.instruments ? list(x.instruments) : null, machines: x.machines ? list(x.machines) : [],
+    machine_days: x.machine_days ?? 0, samples: isObj(x.samples) ? x.samples : null, specialists: list(x.specialists), team: x.team ?? 2, seats: x.seats ?? 4,
+    off: list(x.off), budget: x.budget ?? 0, reputation: x.reputation ?? 0,
+  }));
+  G.institutions = declare('institution', (x) => ({
+    name: text(x.name), kind: x.kind || 'university', city: text(x.city), places: list(x.places), tiers: list(x.tiers), values: isObj(x.values) ? x.values : {}, note: text(x.note),
+  }));
+  G.funders = declare('funder', (x) => ({ name: text(x.name), kind: x.kind || 'national', tiers: list(x.tiers), note: text(x.note), deadline: x.deadline === true }));
+  G.missions = declare('mission', (x, it) => {
+    const objectives = [];
+    for (const [k, o] of list(x.objectives).entries()) {
+      if (!isObj(o) || !OBJECTIVES.includes(o.kind)) { bad(it, `objectives.${k}`, `an objective is { kind = ${OBJECTIVES.join(' | ')}, ... }`); continue; }
+      objectives.push({ weight: 1, ...o, text: text(o.text) });
+    }
+    return {
+      place: x.place, institution: x.institution, funder: x.funder || null, tier: x.tier, days: x.days ?? 10, reputation: x.reputation ?? 0, permit: x.permit ?? 0,
+      question: text(x.question), brief: text(x.brief), objectives, presets: list(x.presets),
+    };
+  });
 
   // GlassBox and the formation scripts.
   const gb = new Rules();
@@ -202,6 +266,21 @@ export async function loadGame(read, opts = {}) {
   checkScripts(G, errors);
   for (const p of Object.values(G.places)) if (!G.sites[p.site]) errors.push(`game.toml: place ${p.id}: there is no site ${p.site} in the scripts`);
   for (const p of Object.values(G.profiles)) if (!G.sites[p.site]) errors.push(`game.toml: profile ${p.id}: there is no site ${p.site} in the scripts`);
+  for (const d of [...Object.values(G.instruments), ...Object.values(G.machines)]) if (d.toggle && !G.toggles[d.toggle]) errors.push(`game.toml: ${d.id}: toggle ${d.toggle} is not a toggle`);
+  for (const tr of Object.values(G.tiers)) {
+    for (const k of tr.tools || []) if (!G.tools[k]) errors.push(`game.toml: tier ${tr.id}: there is no tool ${k}`);
+    for (const k of tr.instruments || []) if (!G.instruments[k]) errors.push(`game.toml: tier ${tr.id}: there is no instrument ${k}`);
+    for (const k of tr.machines) if (!G.machines[k]) errors.push(`game.toml: tier ${tr.id}: there is no machine ${k}`);
+    for (const k of Object.keys(tr.samples || {})) if (!G.samples[k]) errors.push(`game.toml: tier ${tr.id}: there is no sample ${k}`);
+  }
+  for (const i of Object.values(G.institutions)) for (const k of i.tiers) if (!G.tiers[k]) errors.push(`game.toml: institution ${i.id}: there is no tier ${k}`);
+  for (const f of Object.values(G.funders)) for (const k of f.tiers) if (!G.tiers[k]) errors.push(`game.toml: funder ${f.id}: there is no tier ${k}`);
+  for (const m of Object.values(G.missions)) {
+    if (!G.places[m.place]) errors.push(`game.toml: mission ${m.id}: there is no place ${m.place}`);
+    if (!G.institutions[m.institution]) errors.push(`game.toml: mission ${m.id}: there is no institution ${m.institution}`);
+    if (m.funder && !G.funders[m.funder]) errors.push(`game.toml: mission ${m.id}: there is no funder ${m.funder}`);
+    if (!G.tiers[m.tier]) errors.push(`game.toml: mission ${m.id}: there is no tier ${m.tier}`);
+  }
 
   // The texts.
   G.texts = {};

@@ -20,6 +20,10 @@ import * as M from './matrix.js';
 import * as osm from './osm.js';
 import { brackets, tpqOf, rangeScore } from './dating.js';
 import { makeTexts } from './i18n.js';
+import * as GEO from './geophysics.js';
+import { funded, seasonOver, judgeMarks, targeting, surveyFiles, geoState } from './fieldwork.js';
+import { horizons, assistConfidence, heapRadius, machState } from './machines.js';
+import * as MI from './missions.js';
 
 export const VERSION = '0.1.0';
 
@@ -73,6 +77,7 @@ export function createEngine(G) {
         [`${base}-matrix.svg`]: D.matrixSvg(rec),
         [`${base}.strata.json`]: JSON.stringify(X.strataBundle(rec, { built: opts.built })),
       };
+      if (!opts.truth) Object.assign(files, surveyFiles(G, st, runtime(G, st), rec.site, base, { ...GEO, outline: D.outline, polygons: D.polygons }));
       const src = X.strataFiles(rec);
       for (const [k, v] of Object.entries(src)) files[`${base}-strata/${k}`] = v;
       if (!opts.truth) {
@@ -81,6 +86,31 @@ export function createEngine(G) {
       }
       return files;
     },
+    /** The geophysics: a survey's data and processed maps, images, radargrams, the marks judged. */
+    geo: {
+      ...GEO,
+      data: (st, n) => runtime(G, st).surveys.get(n) || null,
+      processed(st, n, o = {}) {
+        const s = st.geo?.surveys.find((x) => x.n === n); const d = runtime(G, st).surveys.get(n);
+        if (!s || !d) return null;
+        return GEO.processSurvey(d, o.steps ?? s.steps, { depth: o.depth ?? 0.5, velocity: o.velocity ?? s.velocity });
+      },
+      radargramOf(st, n, line, steps) { const d = runtime(G, st).surveys.get(n); return d?.traces ? GEO.radargram(d, line, steps) : null; },
+      marks: (st) => judgeMarks(G, st, runtime(G, st)),
+      targeting: (st) => targeting(G, st, runtime(G, st)),
+      horizons: (st) => horizons(G, runtime(G, st).S),
+      surfaces: (st) => GEO.surfaces(runtime(G, st)),
+      confidence: assistConfidence,
+      state: geoState,
+    },
+    machines: { state: machState, heapRadius },
+    /** Missions: grants, objectives, the funder's verdict, the career (reputation, the CV). */
+    missions: {
+      grant: (id) => MI.grantOf(G, id), objectives: (st) => MI.objectives(G, st), verdict: (st) => MI.verdict(G, st),
+      newCareer: MI.newCareer, offers: (c) => MI.offers(G, c), open: (c, id) => MI.missionOpen(G, c, id), accept: (c, id) => MI.accept(G, c, id), complete: (c, id, vd, paper) => MI.complete(G, c, id, vd, paper),
+    },
+    funded: (st, what, id) => funded(G, st, what, id),
+    seasonOver,
     collection: (st, opts = {}) => X.collection(record(G, st, { lang: opts.lang }), { ...opts, fingerprint: digFingerprint(G, st) }),
     X, D, M, osm, WORDS,
   };

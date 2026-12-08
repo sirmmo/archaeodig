@@ -22,11 +22,17 @@
 //   const view = createView(THREE, canvas, { atlas: img, slots: ['soil', 'sand', ...] });
 //   view.setDig(engine, st);   view.update(result.removed);   view.pick(x, y);
 //
+// Fieldwork on top of the ground: a survey's map draped over the up faces (setOverlay: drawn by
+// the same shader, so it follows the trenches), guides on the ground (survey grids, strips,
+// swing radii, marks: setGuides), pins (marks, cores, signals: setPins), the machines (setMachines,
+// with their arm's work animated: animateMachine), spoil heaps (setHeaps), a field around the site
+// (setApron) and picking the ground beyond the voxels (pickGround). All in metres.
+//
 // Engine coordinates are x east, y north, z up, in voxels; three.js has y up and metres: the
 // voxels sit in a group scaled by the voxel's edge, a voxel (x, y, z) the box x..x+1, z..z+1,
 // -(y+1)..-y in it. The view's own API (view(), camState) is in metres: { target: [east, north,
 // up], dist }.
-import { findModel } from './models.js';
+import { findModel, machineModel, poseMachine } from './models.js';
 
 const CHUNK = 32;
 const P = CHUNK + 2;   // a chunk with a voxel of its neighbours on every side
@@ -280,12 +286,19 @@ export function createView(THREE, canvas, opts = {}) {
   // Unit boundaries: each vertex carries its corner of the face (0 or 1 along the face's two
   // axes) and which of the face's four sides border another unit (a mask, 1 2 4 8).
   const edgeU = { value: opts.outline ?? true ? 1 : 0 };
+  // The survey map draped on the ground: its texture, its box in voxels, its opacity.
+  const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1); blank.needsUpdate = true;
+  const ovTex = { value: blank }; const ovBox = { value: new THREE.Vector4(0, 0, 1, 1) }; const ovOn = { value: 0 };
+  // The ground as the history left it (a column's top, in voxels / 255): the map drapes over the
+  // sides of furrows and small steps of the surface too, not down the trenches' walls.
+  const topTex = { value: blank }; const topSize = { value: new THREE.Vector2(1, 1) };
   material.onBeforeCompile = (sh) => {
     sh.uniforms.uEdges = edgeU;
+    sh.uniforms.uOv = ovTex; sh.uniforms.uOvBox = ovBox; sh.uniforms.uOvOn = ovOn; sh.uniforms.uTop = topTex; sh.uniforms.uTopSize = topSize;
     sh.uniforms.uTiles = { value: tiles };
     if (tiles) sh.defines = { ...(sh.defines || {}), USE_TILES: '' };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 edge;\nattribute vec2 tuv;\nvarying vec3 vEdge;\nvarying vec3 vVox;\nvarying vec2 vTuv;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvEdge = edge;\nvVox = position;\nvTuv = tuv;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vEdge;\nvarying vec3 vVox;\nvarying vec2 vTuv;\nuniform float uEdges;\n#ifdef USE_TILES\nuniform highp sampler2DArray uTiles;\n#endif')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vEdge;\nvarying vec3 vVox;\nvarying vec2 vTuv;\nuniform float uEdges;\nuniform sampler2D uOv;\nuniform vec4 uOvBox;\nuniform float uOvOn;\nuniform sampler2D uTop;\nuniform vec2 uTopSize;\n#ifdef USE_TILES\nuniform highp sampler2DArray uTiles;\n#endif')
       .replace('#include <color_fragment>', `#include <color_fragment>
       {
         float em = floor(vEdge.z + 0.5);
@@ -310,6 +323,18 @@ export function createView(THREE, canvas, opts = {}) {
           // The texture: its tile (the slot rides on the vertex), repeating across the quad.
           diffuseColor.rgb *= texture(uTiles, vec3(vTuv.x, -vTuv.y, floor((vEdge.z + 0.5) / 128.0))).rgb;
         #endif
+        if (uOvOn > 0.0) {
+          vec2 ov = vec2((vVox.x - uOvBox.x) / (uOvBox.z - uOvBox.x), (-vVox.z - uOvBox.y) / (uOvBox.w - uOvBox.y));
+          vec2 cellXY = vec2(cell.x + 0.5, -cell.z - 0.5);
+          float top = texture2D(uTop, cellXY / uTopSize).r * 255.0;
+          bool near = face < 0.5 || vVox.y > top - 2.01;
+          if (near && ov.x >= 0.0 && ov.y >= 0.0 && ov.x <= 1.0 && ov.y <= 1.0) {
+            vec4 oc = texture2D(uOv, ov);
+            // The ground under it greyed as the map is laid on, so its colours are the map's.
+            vec3 base = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), oc.a * uOvOn);
+            diffuseColor.rgb = mix(base, pow(oc.rgb, vec3(2.2)) * 0.9, oc.a * uOvOn);
+          }
+        }
       }`);
   };
   material.customProgramCacheKey = () => 'openstrata-edges';
@@ -589,12 +614,190 @@ export function createView(THREE, canvas, opts = {}) {
       if (m.userData.life <= 0) { root.remove(m); m.material.dispose(); bursts.splice(k, 1); }
     }
     for (const gr of findMeshes.values()) gr.children[gr.children.length - 1].material.opacity = 0.55 + 0.35 * Math.sin(now / 300);
+    if (anims.length) stepMachines(dt);
     renderer.render(scene, camera);
     raf = requestAnimationFrame(frame);
   }
 
+  // ---------------------------------------------------------------------------------------------
+  // Fieldwork: in metres, in a group of its own (x east, y up, -north).
+  const field = new THREE.Group();
+  scene.add(field);
+  const groundAt = (xm, ym) => {
+    const S = state.rt?.S; if (!S) return 0;
+    const v = S.voxel; const x = Math.floor(xm / v); const y = Math.floor(ym / v);
+    if (x < 0 || y < 0 || x >= S.nx || y >= S.ny) return apronZ();
+    return S.top[x + S.nx * y] * v;
+  };
+  const apronZ = () => { const S = state.rt?.S; if (!S) return 0; let m = Infinity; for (let x = 0; x < S.nx; x++) { m = Math.min(m, S.top[x], S.top[x + S.nx * (S.ny - 1)]); } for (let y = 0; y < S.ny; y++) m = Math.min(m, S.top[S.nx * y], S.top[S.nx - 1 + S.nx * y]); return m * S.voxel - 0.02; };
+  function dispose(o) { o.traverse((q) => { q.geometry?.dispose(); if (q.material && !q.material.shared) q.material.dispose?.(); }); }
+  const guideGroups = new Map();
+  /** Lines on the ground: setGuides(name, [{ pts: [[x, y] m...], color, closed, dashed, opacity, lift }]). */
+  function setGuides(name, list) {
+    let g = guideGroups.get(name);
+    if (g) { field.remove(g); dispose(g); }
+    g = new THREE.Group(); guideGroups.set(name, g); field.add(g);
+    for (const ln of list || []) {
+      const pts = [];
+      const raw = ln.closed ? [...ln.pts, ln.pts[0]] : ln.pts;
+      for (let k = 0; k < raw.length - 1; k++) {
+        const [ax, ay] = raw[k]; const [bx, by] = raw[k + 1];
+        const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 0.25));
+        for (let q = 0; q < n; q++) { const x = ax + ((bx - ax) * q) / n; const y = ay + ((by - ay) * q) / n; pts.push(new THREE.Vector3(x, groundAt(x, y) + (ln.lift ?? 0.03), -y)); }
+      }
+      const [lx, ly] = raw[raw.length - 1]; pts.push(new THREE.Vector3(lx, groundAt(lx, ly) + (ln.lift ?? 0.03), -ly));
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = ln.dashed ? new THREE.LineDashedMaterial({ color: ln.color || 0xffffff, dashSize: 0.25, gapSize: 0.15, transparent: true, opacity: ln.opacity ?? 0.9, depthTest: false }) : new THREE.LineBasicMaterial({ color: ln.color || 0xffffff, transparent: true, opacity: ln.opacity ?? 0.9, depthTest: false });
+      const line = new THREE.Line(geo, mat);
+      if (ln.dashed) line.computeLineDistances();
+      line.renderOrder = 11;
+      g.add(line);
+      if (ln.fill) {
+        // A translucent band (a strip to be machined): its corners as a flat quad on the ground.
+        const shape = new THREE.Shape(ln.pts.map(([x, y]) => new THREE.Vector2(x, y)));
+        const fg = new THREE.ShapeGeometry(shape);
+        fg.rotateX(-Math.PI / 2);
+        const fm = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: ln.fill, transparent: true, opacity: ln.fillOpacity ?? 0.25, depthTest: false, side: THREE.DoubleSide }));
+        let top = 0; for (const [x, y] of ln.pts) top = Math.max(top, groundAt(x, y));
+        fm.position.y = top + 0.02; fm.renderOrder = 10;
+        g.add(fm);
+      }
+    }
+  }
+  /** Pins on the ground: [{ x, y (m), color, h (m), r }]: marks, cores, detector signals. */
+  function setPins(name, list) {
+    setGuides(`pins:${name}`, []);
+    const g = guideGroups.get(`pins:${name}`);
+    for (const p of list || []) {
+      const h = p.h ?? 0.45; const z = groundAt(p.x, p.y);
+      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, h, 5), new THREE.MeshBasicMaterial({ color: 0xf6efe0 }));
+      stick.position.set(p.x, z + h / 2, -p.y);
+      const head = new THREE.Mesh(p.shape === 'flag' ? new THREE.BoxGeometry(0.16, 0.1, 0.01) : new THREE.SphereGeometry(p.r ?? 0.05, 10, 8), new THREE.MeshBasicMaterial({ color: p.color || 0xff5533 }));
+      head.position.set(p.x + (p.shape === 'flag' ? 0.08 : 0), z + h, -p.y);
+      g.add(stick, head);
+    }
+  }
+  /** A survey map draped on the ground: { canvas, box: [x0, y0, x1, y1] metres, opacity, smooth } or null. */
+  function setOverlay(o) {
+    if (!o) { ovOn.value = 0; return; }
+    const v = state.voxel;
+    if (ovTex.value !== blank) ovTex.value.dispose();
+    const tx = new THREE.CanvasTexture(o.canvas);
+    tx.magFilter = o.smooth ? THREE.LinearFilter : THREE.NearestFilter; tx.minFilter = THREE.LinearFilter; tx.generateMipmaps = false;
+    ovTex.value = tx;
+    ovBox.value.set(o.box[0] / v, o.box[1] / v, o.box[2] / v, o.box[3] / v);
+    const S = state.rt.S;
+    if (topTex.site !== S) {
+      topTex.site = S;
+      const data = new Uint8Array(S.nx * S.ny * 4);
+      for (let i = 0; i < S.nx * S.ny; i++) data[i * 4] = Math.min(255, S.top[i]);
+      if (topTex.value !== blank) topTex.value.dispose();
+      const tt = new THREE.DataTexture(data, S.nx, S.ny); tt.magFilter = THREE.NearestFilter; tt.minFilter = THREE.NearestFilter; tt.needsUpdate = true;
+      topTex.value = tt; topSize.value.set(S.nx, S.ny);
+    }
+    ovOn.value = o.opacity ?? 0.8;
+  }
+  const setOverlayOpacity = (x) => { if (ovTex.value !== blank) ovOn.value = x; };
+  // The machines.
+  const machines = new Map();
+  const anims = [];
+  /** [{ id, model, x, y (m), h (rad: the way it faces, from east), color, ring (m: the swing radius drawn), pose: { dist, drop } }]. */
+  function setMachines(list) {
+    const keep = new Set((list || []).map((m) => m.id));
+    for (const [id, m] of machines) if (!keep.has(id)) { field.remove(m.model.group); dispose(m.model.group); if (m.ring) { field.remove(m.ring); dispose(m.ring); } machines.delete(id); }
+    for (const it of list || []) {
+      let m = machines.get(it.id);
+      if (!m) { m = { model: machineModel(THREE, it.model, it.color), ring: null }; machines.set(it.id, m); field.add(m.model.group); poseMachine(m.model, m.model.reach * 0.55, -0.2); }
+      const g = m.model.group;
+      let z = groundAt(it.x, it.y);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) z = Math.max(z, groundAt(it.x + dx, it.y + dy));
+      g.position.set(it.x, z, -it.y);
+      g.rotation.y = it.h ?? 0;
+      m.home = { x: it.x, y: it.y, z, h: it.h ?? 0 };
+      if (m.ring) { field.remove(m.ring); dispose(m.ring); m.ring = null; }
+      if (it.ring) {
+        const pts = []; for (let k = 0; k <= 48; k++) { const a = (k / 48) * Math.PI * 2; const x = it.x + it.ring * Math.cos(a); const y = it.y + it.ring * Math.sin(a); pts.push(new THREE.Vector3(x, groundAt(x, y) + 0.04, -y)); }
+        m.ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: it.ringColor || 0xff3b2f, dashSize: 0.3, gapSize: 0.2, transparent: true, opacity: 0.85, depthTest: false }));
+        m.ring.computeLineDistances(); m.ring.renderOrder = 11; field.add(m.ring);
+      }
+    }
+  }
+  /** The arm's work for a stroke: reach out to the far end, pull the bucket back along the line, slew to the heap, dump. */
+  function animateMachine(id, o) {
+    const m = machines.get(id); if (!m) return;
+    const H = m.home; const reach = m.model.reach;
+    const rel = (x, y) => { const dx = x - H.x; const dy = y - H.y; const ang = Math.atan2(dy, dx) - H.h; return { d: Math.hypot(dx, dy), a: Math.atan2(Math.sin(ang), Math.cos(ang)) }; };
+    const A = rel(...o.a); const B = rel(...o.b); const P = o.heap ? rel(...o.heap) : { d: reach * 0.6, a: 1.4 };
+    anims.push({ m, t: 0, dur: o.ms ? o.ms / 1000 : 1.6, A, B, P, drop: o.drop ?? 0.3, reach });
+  }
+  function stepMachines(dt) {
+    for (let k = anims.length - 1; k >= 0; k--) {
+      const an = anims[k]; an.t += dt;
+      const f = Math.min(1, an.t / an.dur);
+      const mm = an.m.model;
+      const ease = (x) => x * x * (3 - 2 * x);
+      let d; let a; let drop; let curl = 0;
+      if (f < 0.2) { const q = ease(f / 0.2); a = an.A.a * q; d = an.reach * 0.55 + (Math.min(an.reach * 0.95, an.A.d) - an.reach * 0.55) * q; drop = -0.3 + (an.drop + 0.3) * q; }
+      else if (f < 0.55) { const q = ease((f - 0.2) / 0.35); a = an.A.a + (an.B.a - an.A.a) * q; d = Math.min(an.reach * 0.95, an.A.d + (an.B.d - an.A.d) * q); drop = an.drop; curl = q * 0.9; }
+      else if (f < 0.8) { const q = ease((f - 0.55) / 0.25); a = an.B.a + (an.P.a - an.B.a) * q; d = an.B.d + (Math.min(an.reach * 0.9, an.P.d) - an.B.d) * q; drop = an.drop - (an.drop + 0.8) * q; curl = 0.9; }
+      else { const q = ease((f - 0.8) / 0.2); a = an.P.a * (1 - q); d = Math.min(an.reach * 0.9, an.P.d) + (an.reach * 0.55 - Math.min(an.reach * 0.9, an.P.d)) * q; drop = -0.8 + 0.5 * q; curl = 0.9 - 1.6 * Math.sin(q * Math.PI); }
+      mm.parts.house.rotation.y = a;
+      poseMachine(mm, d, drop, curl);
+      if (f >= 1) anims.splice(k, 1);
+    }
+  }
+  // Spoil heaps.
+  const heapGroup = new THREE.Group(); field.add(heapGroup);
+  /** [{ x, y (m), r (m), h (m), color }]. */
+  function setHeaps(list) {
+    for (const c of [...heapGroup.children]) { heapGroup.remove(c); dispose(c); }
+    for (const hp of list || []) {
+      const geo = new THREE.ConeGeometry(hp.r, hp.h, 28, 4);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); if (y > -hp.h / 2 + 1e-3) { const n = hash3(Math.round(pos.getX(i) * 50), Math.round(pos.getZ(i) * 50), i % 7) - 0.5; pos.setX(i, pos.getX(i) * (1 + n * 0.12)); pos.setZ(i, pos.getZ(i) * (1 + n * 0.12)); pos.setY(i, y + n * 0.05); } }
+      pos.needsUpdate = true; geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: hp.color || '#5b4632', flatShading: true }));
+      mesh.position.set(hp.x, groundAt(hp.x, hp.y) + hp.h / 2 - 0.02, -hp.y);
+      heapGroup.add(mesh);
+    }
+  }
+  // A field around the site: grass at the ground's level, out to the fog.
+  let apron = null;
+  function setApron(on, color = '#6f8f4a') {
+    if (apron) { field.remove(apron); dispose(apron); apron = null; }
+    const S = state.rt?.S;
+    if (!on || !S) return;
+    const W = S.nx * S.voxel; const H = S.ny * S.voxel; const F = 40;
+    const shape = new THREE.Shape([new THREE.Vector2(-F, -F), new THREE.Vector2(W + F, -F), new THREE.Vector2(W + F, H + F), new THREE.Vector2(-F, H + F)]);
+    shape.holes.push(new THREE.Path([new THREE.Vector2(0, 0), new THREE.Vector2(0, H), new THREE.Vector2(W, H), new THREE.Vector2(W, 0)]));
+    const geo = new THREE.ShapeGeometry(shape); geo.rotateX(-Math.PI / 2);
+    apron = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }));
+    apron.position.y = apronZ();
+    field.add(apron);
+  }
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  /** The point on the ground's level under a screen point, in metres [x, y] (anywhere, on the site or off it). */
+  function pickGround(clientX, clientY) {
+    const r = canvas.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), camera);
+    const p = pick(clientX, clientY);
+    if (p) { const v = state.voxel; return [(p.x + 0.5) * v, (p.y + 0.5) * v]; }
+    plane.constant = -apronZ();
+    const hit = new THREE.Vector3();
+    if (!ray.ray.intersectPlane(plane, hit)) return null;
+    return [hit.x, -hit.z];
+  }
+  /** Screen coordinates of a point in metres (for labels), or null behind the camera. */
+  function toScreen(x, y, z = null) {
+    const r = canvas.getBoundingClientRect();
+    const p = new THREE.Vector3(x, z ?? groundAt(x, y), -y).project(camera);
+    if (p.z > 1) return null;
+    return [r.left + ((p.x + 1) / 2) * r.width, r.top + ((1 - p.y) / 2) * r.height];
+  }
+
   return {
     renderer, scene, camera, THREE,
+    setOverlay, setOverlayOpacity, setGuides, setPins, setMachines, animateMachine, setHeaps, setApron, pickGround, toScreen,
     /** The units of view(), camState and the target: metres. */
     units: 'm',
     setDig(engine, st, o = {}) {

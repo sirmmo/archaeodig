@@ -12,15 +12,24 @@
 //              that the record implies), and the relation types
 //   dating     phases: their date ranges against the true phases of their units
 //   finds      finds recovered of those in the soil dug, in place rather than from the sieve,
-//              whole rather than broken by a coarse tool
+//              whole rather than broken by a coarse tool (those a machine destroyed count against)
+//   survey     (survey_scoring) the interpretations marked on the surveys that digging tested and
+//              found right, and how well the trenches were placed: features hit for each square
+//              metre opened against the site's density of features
+//   machining  (machines, once used) the overburden stripped without cutting into the archaeology:
+//              truncation (machining too deep) costs heavily, and the total too; grazing the
+//              horizon a little; topsoil left to dig by hand; collapsed trench edges; spoil
+//              dumped on the site
 //
 // The paper: authors in order of how well each person documented (sheets, correct relations,
 // dated phases, finds recorded in place, clean digging), not how much they dug. Someone who dug a
 // lot and wrote little is thanked in the acknowledgements; someone who did neither is "et al.".
 import { runtime, trueUnitOf } from './engine.js';
+import { unitProps as unitPropsOf } from './geophysics.js';
 import { compare, graph } from './matrix.js';
 import { colourDistance, parseColour } from './colour.js';
 import { rangeScore } from './dating.js';
+import { judgeMarks, targeting } from './fieldwork.js';
 
 const ratio = (a, b) => (b > 0 ? a / b : null);
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
@@ -147,9 +156,11 @@ export function score(G, st) {
   // Finds: of those in the soil dug (human remains apart), how many were recovered, how.
   let inDug = 0;
   const seen = new Set();
-  for (const i of rt.dugList) {
+  for (const list of [rt.dugList, rt.machined]) for (const i of list) {
     const fi = S.findAt.get(i);
     if (fi === undefined || seen.has(fi) || S.finds[fi].human) continue;
+    // What a machine took with the overburden lies in the spoil: not counted against the diggers.
+    if (list === rt.machined && !st.mach?.destroyed.includes(fi + 1)) continue;
     seen.add(fi); inDug++;
   }
   const reg = st.finds.filter((f) => !f.human);
@@ -158,14 +169,43 @@ export function score(G, st) {
   for (const f of reg) { const pl = players[f.by]; if (pl) { pl.finds++; if (f.how === 'in-situ') pl.lifted++; else pl.sieved++; } }
   const finds = inDug ? clamp01((reg.length / inDug) * 0.6 + ratio(insitu, Math.max(1, reg.length)) * 0.3 + (1 - ratio(damaged, Math.max(1, reg.length))) * 0.1) : (reg.length ? 1 : 0);
 
-  const parts = { boundary, recording, matrix, dating, finds };
-  const weights = { boundary: W.boundary, recording: W.recording, matrix: W.matrix, dating: W.dating, finds: W.finds };
+  // The survey: interpretations tested by digging, and the trenches' placing.
+  let survey = null; let marks = null; let aim = null;
+  if (T.survey_scoring && st.geo && (st.geo.surveys.length || st.geo.marks.length)) {
+    marks = judgeMarks(G, st, rt);
+    aim = targeting(G, st, rt);
+    const tested = marks.filter((m) => m.tested);
+    const acc = tested.length ? tested.filter((m) => m.right).length / tested.length : 0.4;
+    const place = aim.area ? clamp01((aim.efficiency - 0.5) / 1.5) : 0;
+    survey = clamp01(acc * 0.55 + place * 0.45);
+  }
+
+  // Machining: the overburden off, the archaeology left whole.
+  let machining = null; let mach = null;
+  if (T.machines && st.mach && st.mach.area.length) {
+    const ms = st.mach; const area = ms.area.length * S.voxel ** 2;
+    const truncD = ((ms.stats.trunc + ms.stats.collapse * 0) * v3) / area; const grazeD = (ms.stats.graze * v3) / area;
+    let left = 0;
+    { const nxy = S.nx * S.ny; const P = unitPropsOf(G, S);
+      for (const c of ms.area) { let z = S.top[c] - 1; while (z >= 0 && (!S.unit[c + nxy * z] || rt.dug[c + nxy * z])) z--; if (z >= 0 && P.cls[S.unit[c + nxy * z]] === 1) left++; } }
+    const leftShare = left / ms.area.length;
+    let buried = 0;
+    if (rt.spoil) for (let c = 0; c < rt.spoil.length; c++) if (rt.spoil[c]) buried++;
+    const buriedShare = buried / (S.nx * S.ny);
+    machining = clamp01(1 - Math.min(1, truncD / 0.03) * 0.8 - Math.min(0.2, (grazeD / 0.08) * 0.2) - leftShare * 0.25 - Math.min(0.4, ms.collapses.length * 0.2) - Math.min(0.3, buriedShare * 3));
+    mach = { area: +area.toFixed(2), truncation: +(ms.stats.trunc * v3).toFixed(3), truncDepth: +truncD.toFixed(3), graze: +(ms.stats.graze * v3).toFixed(3), overburden: +(ms.stats.overburden * v3).toFixed(2), left: +leftShare.toFixed(2), collapses: ms.collapses.length, buried: +(buried * S.voxel ** 2).toFixed(2), destroyed: ms.destroyed.length, contexts: Object.keys(ms.trunc).length };
+  }
+
+  const parts = { boundary, recording, matrix, dating, finds, survey, machining };
+  const weights = { boundary: W.boundary, recording: W.recording, matrix: W.matrix, dating: W.dating, finds: W.finds, survey: W.survey ?? 10, machining: W.machining ?? 15 };
   let sum = 0; let wsum = 0;
   for (const [k, v] of Object.entries(parts)) if (v !== null) { sum += v * weights[k]; wsum += weights[k]; }
-  const total = wsum ? Math.round((sum / wsum) * 100) : 0;
+  // Machining too deep is the classic sin: it costs the whole season's score, not only its part.
+  const sin = mach ? 1 - 0.4 * Math.min(1, mach.truncDepth / 0.05) : 1;
+  const total = wsum ? Math.round((sum / wsum) * 100 * sin) : 0;
 
   return {
-    total, parts, weights, coverage, purity, sequenceErrors: totalSeq, matrix: cmp, phases: phaseScores,
+    total, parts, weights, coverage, marks, targeting: aim, machining: mach, purity, sequenceErrors: totalSeq, matrix: cmp, phases: phaseScores,
     finds: { inDug, recovered: reg.length, insitu, damaged, sieve: reg.length - insitu },
     units: { dug: substantial.length, recorded: mapped.size, shouldHave: shouldHave.length },
     players: players.map((pl) => ({ ...pl, doc: documentation(pl, T) })),

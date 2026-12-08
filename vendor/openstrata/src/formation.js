@@ -145,6 +145,9 @@ export function generateSite(G, siteId, seed, opts = {}) {
       material: extra.material || sd?.material || null, label: extra.label || null, volume: 0, top: -1, bottom: nz, cells: 0,
       bbox: [nx, ny, 0, 0],
     };
+    // A statement's own physical properties (magnetic=, resistivity=, permittivity=), for the
+    // geophysics (src/geophysics.js): they override its soil's.
+    if (ctx.geo) u.geo = ctx.geo;
     S.units.push(u);
     return u;
   }
@@ -1231,12 +1234,16 @@ export function generateSite(G, siteId, seed, opts = {}) {
     }
     if (ctx.phase) { ctx.year = ctx.phase.from + ((ctx.phase.to - ctx.phase.from) * (kk + 0.5)) / n; kk++; }
     const reps = num(r, s.opts.repeat, 1);
+    const geo = {};
+    for (const k of ['magnetic', 'resistivity', 'permittivity', 'density']) if (typeof s.opts[k] === 'number') geo[k] = s.opts[k];
+    ctx.geo = Object.keys(geo).length ? geo : null;
     for (let i = 0; i < reps; i++) {
       if (s.opts.chance !== undefined && rand(r) >= s.opts.chance) continue;
       if (s.verb === 'natural') ctx.year = (def.body.find((x) => x.verb === 'phase')?.opts.from ?? 0) - 5000;
       V[s.verb]({ ...s.opts, interp: s.opts.interp });
     }
   }
+  ctx.geo = null;
   // Open cuts never filled are filled by the topsoil's own soil, so no column ends in a hole.
   for (const oc of ctx.openCuts) { oc.cut.cols = oc.cut.cols.filter(([c]) => S.surf[c] === oc.cut.id); fillCut(oc.cut, ['backfill'], null, oc.taken, { verb: 'ditch' }); }
 

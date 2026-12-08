@@ -28,7 +28,8 @@ import { GlassBoxError, tokenize, splitBlocks } from './glassbox.js';
 
 export class ScriptError extends Error {}
 
-/** Verbs, with the keys each takes (any statement also takes chance, repeat, interp, label). */
+/** Verbs, with the keys each takes (any statement also takes chance, repeat, interp, label, and the
+ * physical properties of the units it makes for the geophysics: magnetic, resistivity, permittivity, density). */
 export const VERBS = {
   size: 'x y z (positional): the site block, in the game\'s unit of length (every length in a script is)',
   natural: 'soil, thick, noise: a natural (geological) deposit at the bottom',
@@ -56,7 +57,7 @@ export const VERBS = {
   phase: 'id (positional), from, to: the period the next statements belong to',
   use: 'process (positional): run a process block',
 };
-export const COMMON = ['chance', 'repeat', 'interp', 'label'];
+export const COMMON = ['chance', 'repeat', 'interp', 'label', 'magnetic', 'resistivity', 'permittivity', 'density'];
 
 /** A value as written: number, range, list, set:density or word. */
 export function parseValue(raw) {

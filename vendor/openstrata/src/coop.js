@@ -18,7 +18,12 @@
 //                         recent point rides along, so every browser can check it agrees. A stroke
 //                         is its tool, voxel and context, never the voxels it took (each browser
 //                         works those out), and travels as an array: [x, y, z, tool, us]
+//   claim, release        `machine:<id>`: one operator at a time for a machine (first come wins;
+//                         the operator gives it back, or the host takes it back, or leaving does)
 //   end                   (a command) the season closes: everyone computes the same paper
+//
+// A machine's stroke travels packed too, like a hand stroke: ['s', machine, ax, ay, bx, by, assist]
+// (a line of voxels, a spit along it; its width is the machine's bucket).
 //
 // Nothing is applied before the server has ordered it, not even one's own commands: a moment of
 // latency buys a dig every browser agrees on, voxel for voxel.
@@ -28,15 +33,21 @@ import { GRID } from './formation.js';
 export const GAME = 'archaeodig';
 export const SERVER = 'wss://lilienstern.fantasymaps.org/rt';
 const FP_EVERY = 10;
-export const ROOM_VERSION = 2;
+/** 3: rooms with surveys, machines and missions; a browser of this version joins a room of version 2 as it was, without them. */
+export const ROOM_VERSION = 3;
 
 /** A command as it travels: a stroke as [x, y, z, tool, us?], anything else as it is. */
 export function pack(c) {
+  if (c && c.t === 'strip' && Object.keys(c).every((k) => ['t', 'machine', 'a', 'b', 'assist'].includes(k)) && Array.isArray(c.a) && Array.isArray(c.b)) return ['s', c.machine, c.a[0], c.a[1], c.b[0], c.b[1], c.assist ? 1 : 0];
   if (c && c.t === 'dig' && Object.keys(c).every((k) => ['t', 'tool', 'x', 'y', 'z', 'us'].includes(k))) return c.us === undefined ? [c.x, c.y, c.z, c.tool] : [c.x, c.y, c.z, c.tool, c.us];
   return c;
 }
 /** A command as it arrived. */
 export function unpack(c) {
+  if (Array.isArray(c) && c[0] === 's') {
+    if (c.length !== 7 || typeof c[1] !== 'string' || !c.slice(2, 6).every(Number.isInteger)) return null;
+    return { t: 'strip', machine: c[1], a: [c[2], c[3]], b: [c[4], c[5]], ...(c[6] ? { assist: 1 } : {}) };
+  }
   if (Array.isArray(c)) {
     if (c.length < 4 || c.length > 5 || !c.slice(0, 3).every(Number.isInteger) || typeof c[3] !== 'string') return null;
     return c.length === 5 ? { t: 'dig', tool: c[3], x: c[0], y: c[1], z: c[2], us: c[4] } : { t: 'dig', tool: c[3], x: c[0], y: c[1], z: c[2] };
@@ -69,7 +80,9 @@ export class CoopDig {
   async host(dig) {
     const exc = { ...dig, voxel: dig.voxel ?? this.G.game.voxel };
     this.rt.opts.meta = { v: ROOM_VERSION, game: GAME, grid: GRID, excavation: exc };
-    this.rt.opts.cap = this.rt.opts.cap || 16;
+    // A mission's grant pays for so many seats.
+    const grant = dig.mission ? this.G.missions?.[dig.mission] && this.G.tiers?.[this.G.missions[dig.mission].tier] : null;
+    this.rt.opts.cap = grant ? Math.min(16, grant.seats || 4) : this.rt.opts.cap || 16;
     this.rt.opts.keep = this.rt.opts.keep || 20000;
     const w = await this.rt.join('');
     this._start(w.meta?.excavation || exc);
@@ -81,8 +94,10 @@ export class CoopDig {
     const w = await this.rt.join(code);
     const m = w.meta;
     if (!m || m.game !== GAME || !(m.excavation || m.dig)) { this.rt.leave(); throw Object.assign(new Error('not an excavation room'), { code: 'no-room' }); }
-    if (!m.excavation || (m.v ?? 1) !== ROOM_VERSION || m.grid !== GRID) { this.rt.leave(); throw Object.assign(new Error('a dig on an older grid: it cannot be joined from this version'), { code: 'old-room' }); }
-    this._start(m.excavation);
+    if (!m.excavation || ![2, ROOM_VERSION].includes(m.v ?? 1) || m.grid !== GRID) { this.rt.leave(); throw Object.assign(new Error('a dig on an older grid: it cannot be joined from this version'), { code: 'old-room' }); }
+    // A room of version 2 is dug as version 2 dug it (no surveys, machines or missions), so its
+    // older browsers and this one agree voxel for voxel.
+    this._start(m.v === 2 ? { ...m.excavation, v: 2 } : m.excavation);
     return w.room;
   }
 
@@ -99,6 +114,10 @@ export class CoopDig {
 
   /** Asks for a trench; resolves to { ok, owner }. */
   claimTrench(slot, second = false) { return this.rt.claim(`trench:${slot}`, { second }); }
+  /** Asks to operate a machine; resolves to { ok, owner }. */
+  claimMachine(id) { return this.rt.claim(`machine:${id}`); }
+  /** Gives the machine back (its operator; the host may take it from anyone). */
+  releaseMachine(id) { this.rt.release(`machine:${id}`); }
 
   /** Sends a command (batched with the next few). */
   send(c) {
@@ -128,9 +147,21 @@ export class CoopDig {
       this.opts.onApply?.(r, null, r.seat, e);
     } else if (e.type === 'claim') {
       const m = /^trench:(\d+)$/.exec(e.data?.res || '');
+      const mm = /^machine:([\w-]+)$/.exec(e.data?.res || '');
       const seat = seatOf(e.from);
       if (m && seat !== undefined) {
         const c = { t: 'trench', slot: Number(m[1]), second: !!e.data?.data?.second };
+        this.opts.onApply?.(act(this.G, this.st, c, seat), c, seat, e);
+      } else if (mm && seat !== undefined) {
+        const c = { t: 'operate', machine: mm[1], on: true };
+        this.opts.onApply?.(act(this.G, this.st, c, seat), c, seat, e);
+      }
+    } else if (e.type === 'release') {
+      // A machine given back: by its operator, by the host, or because its operator left (from 0).
+      const mm = /^machine:([\w-]+)$/.exec(e.data?.res || '');
+      const seat = seatOf(e.data?.owner ?? e.from);
+      if (mm && seat !== undefined) {
+        const c = { t: 'operate', machine: mm[1], on: false };
         this.opts.onApply?.(act(this.G, this.st, c, seat), c, seat, e);
       }
     } else if (e.type === 'cmds') {
@@ -143,7 +174,7 @@ export class CoopDig {
         }
         for (const raw of Array.isArray(d.cs) ? d.cs : []) {
           const c = unpack(raw);
-          if (!c || c.t === 'join' || c.t === 'trench') continue;
+          if (!c || c.t === 'join' || c.t === 'trench' || c.t === 'operate') continue;
           this.opts.onApply?.(act(this.G, this.st, c, seat), c, seat, e);
         }
       }

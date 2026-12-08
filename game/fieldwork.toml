@@ -1,0 +1,87 @@
+# ArchaeoDig's ground sensors and machines (OpenStrata's src/geophysics.js and src/machines.js).
+# Lengths in metres, minutes of the season's clock. The instruments' numbers are plausible orders
+# of magnitude after Gaffney and Gater (2003) and Historic England's guidance (2023), not a
+# calibrated model: a gradiometer walked on 1 m traverses covers a hectare in a long day; a
+# twin-probe frame reads a point every few seconds; a GPR cart is slow, and its lines close.
+
+[fieldwork]
+modern = 1800        # deposits laid from this year on are overburden, with the ploughsoil
+open = 0.3           # a hand-dug trench deeper than this (m) stops the tracks
+edge = 0.5           # tracks closer than this (m) to an open trench collapse its edge
+bulking = 1.25       # spoil takes a quarter more room than the ground it came from
+
+[[instrument]]
+id = "gradiometer"
+kind = "mag"
+name = { it = "Gradiometro fluxgate", en = "Fluxgate gradiometer" }
+spacing = [1.0, 0.5, 0.25]     # line spacings offered (m); samples every 0.25 m along them
+interval = 0.25
+minutes = 0.07                 # a square metre on 1 m lines (closer lines take longer)
+setup = 10                     # laying out the grid, balancing the sensors
+noise = 0.2                    # nT
+toggle = "magnetometry"
+[[instrument]]
+id = "twin-probe"
+kind = "res"
+name = { it = "Resistività (twin-probe)", en = "Earth resistance (twin probe)" }
+spacing = [1.0, 0.5]
+probe = 0.5                    # mobile probe spacing: it reads to some 0.75 m
+minutes = 0.12
+setup = 15
+noise = 0.02                   # contact noise, a share of the reading
+toggle = "resistance"
+[[instrument]]
+id = "gpr"
+kind = "gpr"
+name = { it = "Georadar (GPR, 450 MHz)", en = "Ground-penetrating radar (450 MHz)" }
+spacing = [0.5, 0.25]
+interval = 0.125
+minutes = 0.2
+setup = 15
+toggle = "gpr"
+[[instrument]]
+id = "detector"
+kind = "metal"
+name = { it = "Metal detector (sotto controllo archeologico)", en = "Metal detector (under archaeological control)" }
+minutes = 0.12
+setup = 5
+toggle = "metal_detector"
+[[instrument]]
+id = "auger"
+kind = "auger"
+name = { it = "Trivella manuale (Edelman)", en = "Hand auger (Edelman)" }
+depth = 2.0
+minutes = 12                   # a metre
+setup = 3
+toggle = "auger"
+[[instrument]]
+id = "corer"
+kind = "core"
+name = { it = "Carotiere a percussione", en = "Percussion corer" }
+depth = 3.0
+minutes = 15
+setup = 10
+toggle = "auger"
+
+# A tracked mini-excavator (1.5 t) and a crawler excavator (13 t), each with a toothless ditching
+# bucket: what an archaeologist asks for to strip the ploughsoil, spit by spit.
+[[machine]]
+id = "mini"
+model = "mini"
+name = { it = "Miniescavatore cingolato (1,5 t)", en = "Tracked mini-digger (1.5 t)" }
+bucket = 0.75        # m: the bucket's width (toothless)
+spit = 0.1           # m a pass (a voxel, on the 12.5 cm grid)
+reach = 3.4          # m
+body = [1.0, 1.6]    # the tracks: width, length (m)
+tail = 0.9           # the house's swing radius (m)
+minutes = 0.6        # a square metre a spit
+[[machine]]
+id = "excavator"
+model = "excavator"
+name = { it = "Escavatore cingolato (13 t)", en = "Crawler excavator (13 t)" }
+bucket = 1.5
+spit = 0.1
+reach = 6.5
+body = [2.3, 3.6]
+tail = 1.8
+minutes = 0.25

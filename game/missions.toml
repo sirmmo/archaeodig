@@ -1,0 +1,294 @@
+# Missions: an institution, a site, a research question, a season (days), a grant. The grant's tier
+# decides the toolkit; the institution what it values in the report; the funder is the programme
+# that pays. Everything here is the game's fiction: the universities are real places of learning,
+# named neutrally (no crests, no official texts); none of them runs, funds or endorses ArchaeoDig,
+# and no mission describes a real project of theirs. The programmes are generic, made up.
+# Institutions the user did not name are given descriptive names.
+
+# --- Tiers: what a grant pays for --------------------------------------------------------------
+[[tier]]
+id = "small"
+rank = 0
+name = { it = "Piccolo finanziamento", en = "Small grant" }
+tools = ["mattock", "shovel", "trowel", "brush"]
+instruments = ["auger"]
+machines = []
+samples = { radiocarbon = 1, soil = 6 }
+specialists = []
+team = 3
+seats = 4
+off = ["total_station"]
+budget = 8000
+[[tier]]
+id = "medium"
+rank = 1
+name = { it = "Finanziamento medio", en = "Medium grant" }
+tools = ["mattock", "shovel", "trowel", "brush"]
+instruments = ["gradiometer", "twin-probe", "detector", "auger"]
+machines = ["mini"]
+machine_days = 2
+samples = { radiocarbon = 4, soil = 10, bone = 4, pottery = 4 }
+specialists = ["pottery", "zooarchaeology"]
+team = 6
+seats = 8
+budget = 60000
+[[tier]]
+id = "rescue"
+rank = 1
+name = { it = "Archeologia preventiva", en = "Rescue archaeology" }
+tools = ["mattock", "shovel", "trowel", "brush"]
+instruments = ["gradiometer", "detector", "auger"]
+machines = ["mini", "excavator"]
+machine_days = 4
+samples = { radiocarbon = 2, soil = 6, pottery = 2 }
+specialists = ["pottery"]
+team = 8
+seats = 8
+budget = 90000
+[[tier]]
+id = "large"
+rank = 2
+name = { it = "Grande finanziamento (tipo ERC)", en = "Large grant (ERC-like)" }
+tools = ["mattock", "shovel", "trowel", "brush"]
+instruments = ["gradiometer", "twin-probe", "gpr", "detector", "auger", "corer"]
+machines = ["mini", "excavator"]
+machine_days = 5
+samples = { radiocarbon = 12, soil = 20, bone = 12, pottery = 12, botany = 8 }
+specialists = ["pottery", "zooarchaeology", "palaeobotany", "anthropology"]
+team = 12
+seats = 16
+budget = 1500000
+
+# --- Institutions ----------------------------------------------------------------------------------
+[[institution]]
+id = "unibo"
+name = { it = "Università di Bologna", en = "University of Bologna" }
+city = { it = "Bologna", en = "Bologna" }
+places = ["marzabotto", "terramare", "bologna"]
+tiers = ["small", "medium", "large"]
+values = { stratigraphy = 2, finds = 1, digital = 1 }
+note = { it = "Scavi etruschi, terramare, Bologna medievale. Apprezza una stratigrafia accurata.", en = "Etruscan digs, terramare, medieval Bologna. It values careful stratigraphy." }
+[[institution]]
+id = "sapienza"
+name = { it = "Sapienza Università di Roma", en = "Sapienza University of Rome" }
+city = { it = "Roma", en = "Rome" }
+places = ["marzabotto", "bologna", "saqqara", "gobekli"]
+tiers = ["small", "medium", "large"]
+values = { stratigraphy = 1.5, finds = 1.5, speed = 0.5 }
+note = { it = "Etruschi, Roma, Vicino Oriente. Apprezza i reperti in contesto e una pubblicazione rapida.", en = "Etruscans, Rome, the Near East. It values finds in context and a timely report." }
+[[institution]]
+id = "uchicago"
+name = { it = "University of Chicago", en = "University of Chicago" }
+city = { it = "Chicago", en = "Chicago" }
+places = ["saqqara", "gobekli"]
+tiers = ["medium", "large"]
+values = { stratigraphy = 1.5, finds = 1, survey = 1 }
+note = { it = "Vicino Oriente ed Egitto. Apprezza sequenze solide e datate.", en = "The Near East and Egypt. It values sound, dated sequences." }
+[[institution]]
+id = "stanford"
+name = { it = "Stanford University", en = "Stanford University" }
+city = { it = "Stanford", en = "Stanford" }
+places = ["terramare", "marzabotto", "saqqara", "chance"]
+tiers = ["medium", "large"]
+values = { digital = 2, survey = 2, targeting = 1 }
+note = { it = "Metodi digitali e telerilevamento. Apprezza la documentazione digitale e prospezioni verificate.", en = "Digital methods and remote sensing. It values digital documentation and tested surveys." }
+[[institution]]
+id = "dai"
+name = { it = "Un istituto archeologico tedesco", en = "A German archaeological institute" }
+places = ["gobekli"]
+tiers = ["large"]
+values = { stratigraphy = 2, survey = 1 }
+note = { it = "Nome descrittivo, di fantasia. Grandi progetti nel Vicino Oriente.", en = "A descriptive, fictional name. Large projects in the Near East." }
+[[institution]]
+id = "mission-fr"
+name = { it = "Una missione archeologica francese", en = "A French archaeological mission" }
+places = ["saqqara"]
+tiers = ["medium"]
+values = { finds = 1.5, stratigraphy = 1 }
+note = { it = "Nome descrittivo, di fantasia. Lunga tradizione in Egitto.", en = "A descriptive, fictional name. A long tradition in Egypt." }
+[[institution]]
+id = "urfa"
+name = { it = "Un'università di Şanlıurfa", en = "A university in Şanlıurfa" }
+places = ["gobekli"]
+tiers = ["small", "medium"]
+values = { stratigraphy = 1, speed = 1 }
+note = { it = "Nome descrittivo, di fantasia. Lavora sul Neolitico dell'alta Mesopotamia.", en = "A descriptive, fictional name. It works on the Neolithic of upper Mesopotamia." }
+[[institution]]
+id = "comune"
+kind = "municipality"
+name = { it = "Un comune (archeologia preventiva)", en = "A town council (rescue archaeology)" }
+places = ["bologna"]
+tiers = ["rescue"]
+values = { speed = 2, machining = 2, stratigraphy = 1 }
+note = { it = "Prima di un cantiere: il costruttore ha fretta, ma lo scavo va fatto bene.", en = "Before a building site: the developer is in a hurry, but the dig must be done right." }
+[[institution]]
+id = "community"
+kind = "community"
+name = { it = "Un'associazione di volontari", en = "A volunteers' association" }
+places = ["chance", "terramare"]
+tiers = ["small"]
+values = { finds = 1, stratigraphy = 1 }
+note = { it = "Scavi di comunità: pochi soldi, molto entusiasmo.", en = "Community digs: little money, much enthusiasm." }
+
+# --- Funders: programmes, all of them generic and made up -------------------------------------------
+[[funder]]
+id = "national"
+kind = "national"
+name = { it = "Programma nazionale di ricerca (di fantasia, tipo PRIN)", en = "National research programme (fictional, PRIN-like)" }
+tiers = ["medium"]
+[[funder]]
+id = "european"
+kind = "european"
+name = { it = "Grant europeo di ricerca di frontiera (di fantasia, tipo ERC)", en = "European frontier research grant (fictional, ERC-like)" }
+tiers = ["large"]
+[[funder]]
+id = "foundation"
+kind = "private"
+name = { it = "Una fondazione privata per l'archeologia", en = "A private archaeology foundation" }
+tiers = ["small", "medium"]
+[[funder]]
+id = "municipal"
+kind = "municipality"
+deadline = true
+name = { it = "Fondi comunali per l'archeologia preventiva", en = "Municipal rescue-archaeology funds" }
+tiers = ["rescue"]
+[[funder]]
+id = "crowd"
+kind = "crowd"
+name = { it = "Raccolta fondi online", en = "Crowdfunding" }
+tiers = ["small"]
+[[funder]]
+id = "ateneo"
+kind = "university"
+name = { it = "Fondi di ateneo", en = "University funds" }
+tiers = ["small"]
+
+# --- Missions -------------------------------------------------------------------------------------
+[[mission]]
+id = "terramare-sequence"
+place = "terramare"
+institution = "unibo"
+funder = "ateneo"
+tier = "small"
+days = 6
+question = { it = "Caratterizzare la sequenza di occupazione dell'età del Bronzo", en = "Characterise the Bronze Age occupation sequence" }
+brief = { it = "Un saggio nel villaggio: riconoscere le fasi del Bronzo medio e recente e raccogliere materiali in contesto.", en = "A test pit in the village: tell the Middle and Recent Bronze Age phases apart and collect finds in context." }
+objectives = [ { kind = "sequence", phases = ["bm1", "bm2", "br"], weight = 2, text = { it = "La sequenza BM1–BM2–BR registrata", en = "The BM1–BM2–BR sequence recorded" } }, { kind = "finds", n = 8, insitu = true, text = { it = "Otto reperti in posto", en = "Eight finds in place" } }, { kind = "deadline", days = 6, text = { it = "Chiudere la campagna in tempo", en = "Close the season on time" } } ]
+[[mission]]
+id = "community-chance"
+place = "chance"
+institution = "community"
+funder = "crowd"
+tier = "small"
+days = 5
+question = { it = "Che cosa c'è sotto il campo?", en = "What lies under the field?" }
+brief = { it = "Uno scavo di comunità finanziato dai sostenitori: trovare, registrare, raccontare.", en = "A community dig paid for by its supporters: find, record, tell the story." }
+objectives = [ { kind = "finds", n = 10, text = { it = "Dieci reperti registrati", en = "Ten finds recorded" } }, { kind = "score", min = 45, text = { it = "Una documentazione dignitosa", en = "A decent record" } } ]
+[[mission]]
+id = "bologna-roman"
+place = "bologna"
+institution = "sapienza"
+funder = "ateneo"
+tier = "small"
+days = 8
+question = { it = "Datare la casa romana e la sua spoliazione", en = "Date the Roman house and its robbing" }
+brief = { it = "Sotto la città medievale, i muri di una casa romana spogliati per recuperarne la pietra.", en = "Under the medieval town, the walls of a Roman house robbed of their stone." }
+objectives = [ { kind = "phase-date", phase = "roman", weight = 2, text = { it = "La fase romana datata", en = "The Roman phase dated" } }, { kind = "feature", interp = "robber-cut", text = { it = "Una trincea di spoliazione riconosciuta", en = "A robber trench recognised" } } ]
+[[mission]]
+id = "terramare-kiln"
+place = "terramare"
+institution = "stanford"
+funder = "foundation"
+tier = "medium"
+days = 8
+reputation = 0
+question = { it = "Localizzare la struttura di combustione vista nella magnetometria", en = "Locate the burnt feature seen in the magnetometry" }
+brief = { it = "Un'anomalia magnetica forte: un focolare, forse una fornace. Prospezione, interpretazione, un saggio mirato.", en = "A strong magnetic anomaly: a hearth, perhaps a kiln. Survey, interpret, a targeted trench." }
+objectives = [ { kind = "survey", instrument = "mag", m2 = 100, text = { it = "Magnetometria su 100 m²", en = "Magnetometry over 100 m²" } }, { kind = "locate", class = "hearth", weight = 2, text = { it = "Il focolare individuato e confermato", en = "The hearth located and confirmed" } }, { kind = "score", min = 40, text = { it = "Una buona documentazione", en = "A good record" } } ]
+[[mission]]
+id = "marzabotto-foundation"
+place = "marzabotto"
+institution = "unibo"
+funder = "national"
+tier = "medium"
+days = 10
+reputation = 6
+question = { it = "Trovare la fossa di fondazione del muro nord della casa", en = "Find the foundation trench of the house's north wall" }
+brief = { it = "Un isolato della città etrusca: il muro su zoccolo di ciottoli, la sua fondazione, la sua data.", en = "A block of the Etruscan town: the wall on its pebble footing, its foundation, its date." }
+objectives = [ { kind = "feature", interp = "foundation-cut", weight = 2, text = { it = "La fossa di fondazione registrata", en = "The foundation trench recorded" } }, { kind = "phase-date", phase = "city", text = { it = "La fase urbana datata", en = "The town's phase dated" } }, { kind = "finds", n = 10, insitu = true, text = { it = "Dieci reperti in posto", en = "Ten finds in place" } } ]
+[[mission]]
+id = "marzabotto-abandonment"
+place = "marzabotto"
+institution = "sapienza"
+funder = "national"
+tier = "medium"
+days = 10
+reputation = 6
+question = { it = "Datare l'abbandono della città", en = "Date the abandonment of the town" }
+brief = { it = "Crolli, fango delle pareti, poi tombe galliche: quando finì la città etrusca?", en = "Collapse, melted walls, then Gallic graves: when did the Etruscan town end?" }
+objectives = [ { kind = "phase-date", phase = "decline", weight = 2, text = { it = "Il crollo datato", en = "The collapse dated" } }, { kind = "phase-date", phase = "gallic", text = { it = "La fase gallica datata", en = "The Gallic phase dated" } }, { kind = "sequence", phases = ["city", "decline", "gallic"], text = { it = "La sequenza dalla città all'abbandono", en = "The sequence from town to abandonment" } } ]
+[[mission]]
+id = "bologna-rescue"
+place = "bologna"
+institution = "comune"
+funder = "municipal"
+tier = "rescue"
+days = 6
+question = { it = "Scavo preventivo prima di un parcheggio interrato", en = "Rescue excavation before an underground car park" }
+brief = { it = "Il costruttore preme: sei giorni. Scoticare l'arativo e i riporti con il mezzo, sotto sorveglianza, poi registrare e datare la sequenza medievale. Non scendere troppo con la benna.", en = "The developer is pressing: six days. Strip the ploughsoil and modern made ground by machine, under supervision, then record and date the medieval sequence. Do not take the bucket too deep." }
+objectives = [ { kind = "strip", m2 = 40, weight = 2, text = { it = "40 m² scoticati senza troncare l'archeologia", en = "40 m² stripped without truncating the archaeology" } }, { kind = "phase-date", phase = "brick", text = { it = "La fase dei laterizi datata", en = "The brick phase dated" } }, { kind = "deadline", days = 6, weight = 2, text = { it = "In tempo per il cantiere", en = "On time for the builders" } } ]
+[[mission]]
+id = "marzabotto-gpr"
+place = "marzabotto"
+institution = "stanford"
+funder = "european"
+tier = "large"
+days = 15
+reputation = 18
+question = { it = "Un isolato etrusco con il georadar, verificato dallo scavo", en = "An Etruscan block by ground-penetrating radar, tested by excavation" }
+brief = { it = "Le fette del georadar mostrano i muri: interpretarle, aprire trincee mirate, datare la città.", en = "The radar's slices show the walls: interpret them, open targeted trenches, date the town." }
+objectives = [ { kind = "survey", instrument = "gpr", m2 = 100, text = { it = "Georadar su 100 m²", en = "Radar over 100 m²" } }, { kind = "locate", class = "wall", weight = 2, text = { it = "Un muro individuato nel georadar e confermato", en = "A wall located in the radar and confirmed" } }, { kind = "sequence", phases = ["archaic", "city"], text = { it = "La sequenza arcaica e urbana", en = "The archaic and town sequence" } } ]
+[[mission]]
+id = "saqqara-settlement"
+place = "saqqara"
+institution = "mission-fr"
+funder = "foundation"
+tier = "medium"
+days = 10
+permit = 15
+question = { it = "L'abitato del Medio Regno ai margini del deserto", en = "The Middle Kingdom settlement at the desert's edge" }
+brief = { it = "Un permesso dell'autorità per le antichità (di fantasia) richiede un curriculum solido.", en = "A permit from the antiquities authority (fictional) needs a solid record." }
+objectives = [ { kind = "phase-date", phase = "mk", weight = 2, text = { it = "Il Medio Regno datato", en = "The Middle Kingdom dated" } }, { kind = "finds", n = 10, text = { it = "Dieci reperti registrati", en = "Ten finds recorded" } } ]
+[[mission]]
+id = "saqqara-mastaba"
+place = "saqqara"
+institution = "uchicago"
+funder = "european"
+tier = "large"
+days = 15
+permit = 30
+question = { it = "La mastaba e il suo pozzo funerario", en = "The mastaba and its burial shaft" }
+brief = { it = "Un sito di prestigio: il permesso arriva solo con un buon curriculum. Il pozzo si vede bene al georadar.", en = "A prestigious site: the permit comes only with a good record. The shaft shows well on the radar." }
+objectives = [ { kind = "feature", interp = "shaft-cut", weight = 2, text = { it = "Il pozzo funerario registrato", en = "The burial shaft recorded" } }, { kind = "phase-date", phase = "oldkingdom", text = { it = "L'Antico Regno datato", en = "The Old Kingdom dated" } }, { kind = "locate", class = "void", text = { it = "Il pozzo individuato nelle prospezioni", en = "The shaft located in the survey" } } ]
+[[mission]]
+id = "gobekli-buildings"
+place = "gobekli"
+institution = "urfa"
+funder = "national"
+tier = "medium"
+days = 10
+permit = 20
+question = { it = "Datare gli edifici rettangolari del PPNB antico", en = "Date the rectangular buildings of the early PPNB" }
+brief = { it = "Fuori dal recinto, edifici più tardi: la loro data e il loro rapporto con il riempimento.", en = "Outside the enclosure, later buildings: their date and how they relate to the fill." }
+objectives = [ { kind = "phase-date", phase = "eppnb", weight = 2, text = { it = "Il PPNB antico datato", en = "The early PPNB dated" } }, { kind = "feature", class = "wall", text = { it = "Un muro degli edifici registrato", en = "A building's wall recorded" } } ]
+[[mission]]
+id = "gobekli-enclosure"
+place = "gobekli"
+institution = "dai"
+funder = "european"
+tier = "large"
+days = 15
+permit = 40
+question = { it = "Il recinto con i pilastri a T e il suo riempimento", en = "The enclosure with its T-shaped pillars and its fill" }
+brief = { it = "Il più prestigioso dei permessi. Prospezione, trincee mirate, la sequenza dal PPNA al riempimento.", en = "The most prestigious of permits. Survey, targeted trenches, the sequence from the PPNA to the fill." }
+objectives = [ { kind = "locate", class = "wall", text = { it = "Il muro del recinto individuato", en = "The enclosure wall located" } }, { kind = "phase-date", phase = "ppna", weight = 2, text = { it = "Il PPNA datato", en = "The PPNA dated" } }, { kind = "sequence", phases = ["ppna", "eppnb"], text = { it = "La sequenza PPNA–PPNB", en = "The PPNA–PPNB sequence" } } ]

@@ -20,6 +20,8 @@
 //   photo {us}                 a photograph of a US (and of a burial, before it is lifted)
 //   note {text}                the site narrative, a line at a time
 //   end {}                     close the season: scores, the paper
+//   survey, process, mark, unmark, detect, auger   geophysics and coring (src/fieldwork.js)
+//   operate, drive, strip, heap                     machines (src/machines.js)
 //
 // Each command's result is deterministic from the state, so a dig replays to the same
 // fingerprint and every browser of a shared dig, applying the same commands in the same order,
@@ -30,6 +32,9 @@ import { fingerprint as fp } from './fingerprint.js';
 import { normalise } from './matrix.js';
 import { radiocarbon } from './dating.js';
 import { parseColour, formatColour } from './colour.js';
+import { surveyCommands, funded, seasonOver, labour } from './fieldwork.js';
+import { machineCommands, inSwing } from './machines.js';
+import { grantOf } from './missions.js';
 
 export const SHEET_FIELDS = ['kind', 'colour', 'texture', 'compaction', 'inclusions', 'interp', 'description'];
 export const RELS = ['above', 'below', 'cuts', 'cut_by', 'fills', 'filled_by', 'abuts', 'abutted_by', 'same'];
@@ -71,6 +76,13 @@ export function createDig(G, opts = {}) {
   const site = opts.site || place?.site;
   if (!G.sites[site]) throw new Error(`no site ${site}`);
   const toggles = resolveToggles(G, opts.preset, opts.toggles);
+  // A dig of an older room or save (version 2) knows nothing of surveys, machines and missions.
+  const legacy = (opts.v ?? SAVE_VERSION) < 3;
+  if (legacy) for (const k of V3_TOGGLES) delete toggles[k];
+  // A mission: its grant's toolkit and season (the tier's unfunded features off).
+  const mission = !legacy && opts.mission && G.missions?.[opts.mission] ? opts.mission : null;
+  const grant = mission ? grantOf(G, mission) : null;
+  if (grant && toggles.funding_limits !== false) for (const k of grant.off) if (k in toggles) toggles[k] = false;
   // The grid: the game's voxel, or the one a save was made on.
   const voxel = Number(opts.voxel ?? G.game.voxel);
   if (!(voxel > 0)) throw new Error(`bad voxel ${opts.voxel}`);
@@ -79,12 +91,13 @@ export function createDig(G, opts = {}) {
     dug: 0, mixed: 0, seq: 0, lifted: 0, sieved: 0, damaged: 0, destroyed: 0, minutes: 0, actions: 0,
   }));
   const st = {
-    v: SAVE_VERSION, game: G.game.id, site, place: opts.place || null, seed: String(opts.seed ?? 'strata'), preset: opts.preset || null, voxel, grid: GRID,
+    v: legacy ? 2 : SAVE_VERSION, game: G.game.id, site, place: opts.place || null, seed: String(opts.seed ?? 'strata'), preset: opts.preset || null, voxel, grid: GRID,
     toggles, size: opts.size || null, shared: !!opts.shared, meta: opts.meta || null,
     rng: seedFrom(`dig|${opts.seed}`), players, cmds: [], minutes: 0, ended: false,
     trenches: [], us: [], finds: [], exposed: [], buckets: {}, edges: [], phases: [], samples: [], photos: [], notes: [], burials: [],
     counters: { us: 0, find: 0, sample: 0 },
   };
+  if (mission) { st.mission = mission; st.grant = grant; }
   const rt = runtime(G, st);
   // Alone, the whole site but a margin of half a metre is your trench.
   const m = Math.max(1, Math.round(0.5 / voxel));
@@ -104,7 +117,10 @@ export function runtime(G, st) {
   const n = S.nx * S.ny * S.nz;
   // dug: a byte a voxel; dugList: the voxels dug, in order (what the record and the score walk,
   // rather than every voxel of the site).
-  rt = { S, dug: new Uint8Array(n), dugList: [], attr: new Uint16Array(n), later: truthLater(S) };
+  // ver: a count of the changes to the voxels (what the geophysics' caches follow); machined and
+  // cored: the voxels the machines and the augers took; hand: the columns dug by hand (trenches);
+  // spoil: the columns under a spoil heap; surveys: each survey's data (made again on a replay).
+  rt = { S, dug: new Uint8Array(n), dugList: [], attr: new Uint16Array(n), later: truthLater(S), ver: 0, machined: [], cored: [], hand: new Uint8Array(S.nx * S.ny), spoil: null, surveys: new Map() };
   RT.set(st, rt);
   return rt;
 }
@@ -162,6 +178,8 @@ export function exposed(rt, x, y, z) {
   return !solid(rt, x, y, z + 1) || !solid(rt, x + 1, y, z) || !solid(rt, x - 1, y, z) || !solid(rt, x, y + 1, z) || !solid(rt, x, y - 1, z);
 }
 const inTrench = (st, by, x, y) => st.trenches.some((t) => (t.by === by || !st.shared) && x >= t.box[0] && x <= t.box[2] && y >= t.box[1] && y <= t.box[3]);
+/** Whose trench a column is in (a seat), or null. */
+const inTrenchOf = (st, x, y) => { const t = st.trenches.find((q) => x >= q.box[0] && x <= q.box[2] && y >= q.box[1] && y <= q.box[3]); return t ? t.by : null; };
 
 /** Metres east, north and the elevation (relative to the site's datum, the mean surface) of a voxel. */
 export function coords(S, x, y, z, jitter = 0.5) {
@@ -196,9 +214,13 @@ const COMMANDS = {
     const tool = G.tools[c.tool];
     if (!tool || tool.sieve) return err('no-tool');
     if (tool.toggle && !st.toggles[tool.toggle]) return err('tool-off');
+    if (!funded(G, st, 'tool', c.tool)) return err('not-funded');
+    if (seasonOver(st)) return err('season-over');
     const { x, y, z } = c;
     if (!exposed(rt, x, y, z)) return err('not-exposed');
     if (!inTrench(st, p.i, x, y)) return err('outside-trench');
+    if (rt.spoil?.[x + S.nx * y]) return err('under-spoil');
+    if (inSwing(G, st, x, y, p.i, S.voxel)) return err('swing-radius');
     const i0 = ix(S, x, y, z);
     const u0 = S.unit[i0];
     if (S.units[u0].human) return err('human-remains');
@@ -236,6 +258,7 @@ const COMMANDS = {
         }
         rt.dug[i] = 1;
         rt.dugList.push(i);
+        rt.hand[i % (S.nx * S.ny)] = 1;
         removed.push(i);
         const anchor = us ? us.anchor : u;
         if (us) {
@@ -266,6 +289,8 @@ const COMMANDS = {
       }
     }
     if (!removed.length) return err('nothing');
+    rt.ver++;
+    if (st.shared && st.toggles.machines) p.last = [x, y, st.cmds.length];
     // A burial uncovered: noticed at once.
     for (const i of removed) {
       const [xx, yy, zz] = at(S, i);
@@ -278,8 +303,9 @@ const COMMANDS = {
     p.dug += removed.length;
     p.mixed += mixed;
     p.actions += 1;
-    p.minutes += tool.minutes;
-    st.minutes += tool.minutes;
+    const mins = labour(st, tool.minutes);
+    p.minutes += mins;
+    st.minutes += mins;
     return { ok: true, removed, exposed: exposedNow, warnings: [...warnings], us: us ? us.n : null, mixed };
   },
 
@@ -301,6 +327,7 @@ const COMMANDS = {
         if (fi !== undefined && !st.finds.some((r) => r.find === fi + 1)) collect(G, st, rt, fi, p, us ? us.n : null, S.finds[fi].human ? 'documented' : 'in-situ', false);
       }
       burial.lifted = true;
+      rt.ver++;
       p.lifted += 1;
       return { ok: true, burial: c.burial };
     }
@@ -310,7 +337,8 @@ const COMMANDS = {
     st.exposed.splice(k, 1);
     const r = collect(G, st, rt, e.find - 1, p, e.us, 'in-situ', e.damaged);
     p.lifted += 1;
-    p.minutes += 2; st.minutes += 2;
+    const lm = labour(st, 2);
+    p.minutes += lm; st.minutes += lm;
     return { ok: true, entry: r };
   },
 
@@ -335,7 +363,7 @@ const COMMANDS = {
     p.sieved += 1;
     // A load of the sieve at a time (20 voxels of 25 cm, unless the tool says otherwise).
     const load = sv?.load || 0.3125;
-    const m = (sv?.minutes || 5) * Math.max(1, Math.ceil((b.voxels * rt.S.voxel ** 3) / load - 1e-9));
+    const m = labour(st, (sv?.minutes || 5) * Math.max(1, Math.ceil((b.voxels * rt.S.voxel ** 3) / load - 1e-9)));
     p.minutes += m; st.minutes += m;
     return { ok: true, found };
   },
@@ -423,6 +451,7 @@ const COMMANDS = {
     const s = G.samples[c.kind];
     if (!s) return err('no-sample');
     if (!st.toggles[s.toggle]) return err('samples-off');
+    if (!funded(G, st, 'sample', c.kind) || (s.specialist && !funded(G, st, 'specialist', s.specialist))) return err('not-funded');
     const u = usByN(st, c.us);
     if (!u || !u.vol) return err('dig-first');
     const S = rt.S;
@@ -444,6 +473,17 @@ const COMMANDS = {
     } else if (c.kind === 'bone') {
       const bones = S.finds.filter((f) => f.unit === a && G.finds[f.type].category === 'bone').map((f) => f.type);
       result = { taxa: [...new Set(bones)], n: bones.length };
+    } else if (c.kind === 'pottery') {
+      // The pottery specialist's spot date: the context's sherds, their latest date of manufacture
+      // (the TPQ) and which of them are residual (much older than the rest).
+      const pots = st.finds.filter((r) => r.us === u.n && G.finds[r.type].category === 'pottery').map((r) => G.finds[r.type]);
+      if (!pots.length) return err('nothing-to-date');
+      const tpq = Math.max(...pots.map((d) => d.from));
+      const to = Math.min(...pots.filter((d) => d.from === tpq).map((d) => d.to));
+      result = { from: tpq, to, residual: pots.filter((d) => d.to < tpq - 50).length, n: pots.length };
+    } else if (c.kind === 'botany') {
+      const seeds = S.finds.filter((f) => f.unit === a && ['seed', 'charcoal'].includes(G.finds[f.type].category)).map((f) => f.type);
+      result = { taxa: [...new Set(seeds)], n: seeds.length };
     } else result = {};
     st.counters.sample = n;
     st.samples.push({ n, us: u.n, kind: c.kind, by: p.i, result });
@@ -483,6 +523,9 @@ const COMMANDS = {
     if (c.color) p.color = String(c.color).slice(0, 16);
     return { ok: true };
   },
+
+  ...surveyCommands({ inTrenchOf, collect: (...a) => collect(...a) }),
+  ...machineCommands({ funded, seasonOver, inTrenchOf }),
 
   join(G, st, rt, c) {
     // A shared dig: a new person (their peer id from the room) gets a seat.
@@ -532,13 +575,16 @@ export function digFingerprint(G, st) {
 
 /**
  * The save's format. 1: the first grid, its voxel size implied (25 cm), made by the first
- * formation simulator. 2: the voxel size (metres) and the simulator's version (GRID) recorded.
+ * formation simulator. 2: the voxel size (metres) and the simulator's version (GRID) recorded. 3: surveys, machines and missions (their commands, the
+ * mission's id); a version 2 save loads as it was, without them.
  */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
+/** The toggles the engine reads that version 2 did not have: a dig of an older save or room has none of them. */
+export const V3_TOGGLES = ['magnetometry', 'resistance', 'gpr', 'metal_detector', 'auger', 'survey_processing', 'survey_scoring', 'machines', 'machine_assist', 'machine_manual', 'banter', 'missions', 'funding_limits'];
 
 /** A save: what a dig is made from. */
 export function save(st) {
-  return { v: SAVE_VERSION, game: st.game, site: st.site, place: st.place, seed: st.seed, voxel: st.voxel, grid: st.grid ?? GRID, preset: st.preset, toggles: st.toggles, size: st.size, shared: st.shared, meta: st.meta, players: st.players.slice(0, st.shared ? 0 : undefined).map((p) => ({ name: p.name, color: p.color, peer: p.peer })), cmds: st.cmds };
+  return { v: st.v ?? SAVE_VERSION, ...(st.mission ? { mission: st.mission } : {}), game: st.game, site: st.site, place: st.place, seed: st.seed, voxel: st.voxel, grid: st.grid ?? GRID, preset: st.preset, toggles: st.toggles, size: st.size, shared: st.shared, meta: st.meta, players: st.players.slice(0, st.shared ? 0 : undefined).map((p) => ({ name: p.name, color: p.color, peer: p.peer })), cmds: st.cmds };
 }
 
 /**
@@ -567,7 +613,7 @@ export class SaveError extends Error {
 export function load(G, s) {
   const why = canLoad(G, s);
   if (why) throw new SaveError(why, s);
-  const st = createDig(G, { site: s.site, place: s.place, seed: s.seed, voxel: s.voxel, preset: s.preset, toggles: s.toggles, size: s.size, shared: s.shared, meta: s.meta, players: s.shared ? [] : s.players });
+  const st = createDig(G, { v: s.v, mission: s.mission, site: s.site, place: s.place, seed: s.seed, voxel: s.voxel, preset: s.preset, toggles: s.toggles, size: s.size, shared: s.shared, meta: s.meta, players: s.shared ? [] : s.players });
   st.toggles = { ...s.toggles };
   if (s.shared) st.players = [];
   for (const { by, c } of s.cmds) {
@@ -577,4 +623,4 @@ export function load(G, s) {
   return st;
 }
 
-export { at as voxelAt, ix as voxelIndex };
+export { at as voxelAt, ix as voxelIndex, collect, inTrenchOf };

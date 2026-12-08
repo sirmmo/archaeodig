@@ -7,6 +7,8 @@ import { record } from './record.js';
 import { matrixSvg, sectionSvg, planSvg } from './draw.js';
 import { yearText, named } from './i18n.js';
 import { runtime } from './engine.js';
+import { processSurvey, gridImage, png, base64 } from './geophysics.js';
+import { objectives } from './missions.js';
 
 const L = {
   it: {
@@ -21,6 +23,13 @@ const L = {
     deposit: 'I reperti sono stati consegnati al deposito del museo; nessuno è stato venduto. I resti umani sono stati documentati e affidati all\'antropologo.',
     tpq: 'TPQ', taq: 'TAQ', us: 'US', cat: 'Categoria', date: 'Datazione', how: 'Rinvenimento', insitu: 'in posto', sieve: 'setaccio', documented: 'documentati',
     modes: 'Modalità: {p}. Opzioni attive: {t}.', truth: 'Confronto con la stratigrafia vera: precisione {p}, richiamo {r} dei rapporti.',
+    mission: 'Missione', question: 'Domanda di ricerca: {q}', grant: 'Ente: {i}. Finanziamento: {f} (livello {t}), {d} giorni di campagna.', objective: 'Obiettivo', reached: 'raggiunto al {p}%',
+    notaffiliated: 'Le istituzioni e i programmi sono usati come nomi di fantasia del gioco: nessuna di esse ha promosso, finanziato o approvato questo scavo immaginario.',
+    funded: 'La campagna è stata finanziata da {f} per conto di {i} (missione di gioco, senza alcun legame reale).',
+    survey: 'Prospezioni geofisiche', surveyLine: '- **{inst}** su {a} m², linee a {s} m ({proc}){v}', marks: '{n} anomalie interpretate: {t} verificate dallo scavo, {r} confermate, {w} smentite.', aim: 'Elementi intercettati: {h} su {a} m² aperti ({rate}/m², contro una media del sito di {d}/m²).',
+    cores: '{n} carotaggi o trivellazioni, minimamente distruttivi: {list}.', signals: '{n} segnali del metal detector registrati e scavati in contesto ({r} reperti recuperati); il detector è stato usato sotto controllo archeologico, mai per cercare tesori.',
+    machine: 'Scavo con mezzo meccanico', machineLine: 'Asportazione meccanica con benna liscia sotto sorveglianza archeologica: {a} m² scoticati, {o} m³ di arativo e riporti moderni rimossi.', trunc: 'Il mezzo è sceso troppo in profondità: {c} contesti troncati ({v} m³ di stratigrafia distrutta), {f} reperti perduti. Lo si registra qui come è avvenuto.',
+    clean: 'Lo scotico si è fermato al primo orizzonte archeologico senza intaccarlo in modo significativo.', graze: 'Il primo orizzonte è stato sfiorato per {v} m³.', collapsed: '{n} cedimenti delle pareti di trincea sotto i cingoli.', spoil: 'Cumuli di terra di risulta: {list}.', buried: 'Parte della terra è stata scaricata sull\'area del sito, coprendo {a} m² non ancora indagati.',
   },
   en: {
     title: 'Excavations at {site}: a preliminary report on the season', abstract: 'Abstract', intro: 'Introduction', method: 'Method', sequence: 'Stratigraphic sequence',
@@ -34,6 +43,13 @@ const L = {
     deposit: 'The finds were handed over to the museum\'s deposit; none were sold. Human remains were recorded and entrusted to the anthropologist.',
     tpq: 'TPQ', taq: 'TAQ', us: 'SU', cat: 'Category', date: 'Date', how: 'Recovered', insitu: 'in place', sieve: 'sieve', documented: 'recorded',
     modes: 'Mode: {p}. Options on: {t}.', truth: 'Against the true stratigraphy: precision {p}, recall {r} of the relations.',
+    mission: 'Mission', question: 'Research question: {q}', grant: 'Institution: {i}. Funding: {f} ({t} tier), a season of {d} days.', objective: 'Objective', reached: '{p}% achieved',
+    notaffiliated: 'Institutions and programmes appear as the game\'s fictional framing: none of them promoted, funded or endorsed this imaginary excavation.',
+    funded: 'The season was funded by {f} for {i} (a game mission, with no real connection).',
+    survey: 'Geophysical survey', surveyLine: '- **{inst}** over {a} m², lines {s} m apart ({proc}){v}', marks: '{n} anomalies interpreted: {t} tested by excavation, {r} confirmed, {w} refuted.', aim: 'Features intercepted: {h} in {a} m² opened ({rate}/m², against a site average of {d}/m²).',
+    cores: '{n} auger holes or cores, minimally destructive: {list}.', signals: '{n} metal-detector signals recorded and excavated in context ({r} finds recovered); the detector was used under archaeological control, never to hunt for treasure.',
+    machine: 'Machine excavation', machineLine: 'Mechanical stripping with a toothless ditching bucket under archaeological supervision: {a} m² stripped, {o} m³ of ploughsoil and modern overburden removed.', trunc: 'The machine went too deep: {c} contexts were truncated ({v} m³ of stratigraphy destroyed) and {f} finds lost. This is recorded here as it happened.',
+    clean: 'Stripping stopped at the first archaeological horizon without cutting into it significantly.', graze: 'The first horizon was grazed over {v} m³.', collapsed: '{n} trench edges collapsed under the tracks.', spoil: 'Spoil heaps: {list}.', buried: 'Some spoil was dumped on the site itself, burying {a} m² not yet investigated.',
   },
 };
 const fill = (s, a) => String(s).replace(/\{(\w+)\}/g, (m, k) => (a[k] === undefined ? m : a[k]));
@@ -56,6 +72,35 @@ export function paper(G, st, opts = {}) {
   sections.push({ h: T.intro, md: `${rec.site.note ? `${rec.site.note}\n\n` : ''}${rec.site.kind === 'osm' ? T.osm : T.fictional}${rec.site.wikidata ? ` Wikidata: [${rec.site.wikidata}](https://www.wikidata.org/wiki/${rec.site.wikidata}).` : ''}` });
   const on = Object.entries(st.toggles).filter(([, v]) => v).map(([k]) => k).join(', ');
   sections.push({ h: T.method, md: fill(T.modes, { p: st.preset || '—', t: on || '—' }) });
+  // The mission: its question, its funder, its objectives as reached.
+  const mi = st.mission ? G.missions?.[st.mission] : null;
+  const nm = (x) => (x ? x[lang] || x.en || x.it || '' : '');
+  if (mi) {
+    const inst = G.institutions[mi.institution]; const fu = mi.funder ? G.funders[mi.funder] : null;
+    const obj = objectives(G, st, sc);
+    sections.push({ h: T.mission, md: [fill(T.question, { q: nm(mi.question) }), fill(T.grant, { i: nm(inst?.name) || mi.institution, f: nm(fu?.name) || '—', t: nm(G.tiers[mi.tier]?.name) || mi.tier, d: mi.days }), obj.map((o) => `- ${T.objective}: ${nm(o.text) || o.kind}${o.detail ? ` (${o.detail})` : ''}: ${fill(T.reached, { p: Math.round(o.value * 100) })}`).join('\n'), `*${T.notaffiliated}*`].filter(Boolean).join('\n\n') });
+  }
+  // The geophysics.
+  if (st.geo && (st.geo.surveys.length || st.geo.cores.length || st.geo.signals.length)) {
+    const lines = st.geo.surveys.map((x) => fill(T.surveyLine, { inst: nm(G.instruments[x.inst]?.name) || x.inst, a: ((x.box[2] - x.box[0]) * (x.box[3] - x.box[1])).toFixed(0), s: x.spacing, proc: x.steps.join(', ') || '—', v: x.kind === 'gpr' ? `; v = ${x.velocity} m/ns` : '' }));
+    const out = [lines.join('\n')];
+    if (sc.marks) { const tested = sc.marks.filter((m) => m.tested); out.push(fill(T.marks, { n: sc.marks.length, t: tested.length, r: tested.filter((m) => m.right).length, w: tested.filter((m) => !m.right).length })); }
+    if (sc.targeting && sc.targeting.area) out.push(fill(T.aim, { h: sc.targeting.hit, a: sc.targeting.area, rate: sc.targeting.rate, d: sc.targeting.density }));
+    if (st.geo.cores.length) out.push(fill(T.cores, { n: st.geo.cores.length, list: st.geo.cores.map((k) => `${k.kind} ${k.n} (${k.xm}, ${k.ym} m: ${k.depth} m${k.refusal ? `, ${k.refusal}` : ''})`).join('; ') }));
+    if (st.geo.signals.length) out.push(fill(T.signals, { n: st.geo.signals.length, r: st.geo.signals.filter((g) => st.finds.some((f) => f.find === g.find)).length }));
+    sections.push({ h: T.survey, md: out.filter(Boolean).join('\n\n'), svg: 'survey' });
+  }
+  // The machines, and what they cost the archaeology.
+  if (sc.machining) {
+    const mc = sc.machining;
+    const out = [fill(T.machineLine, { a: mc.area, o: mc.overburden })];
+    if (mc.truncation > 0.05 || mc.destroyed) out.push(fill(T.trunc, { c: mc.contexts, v: mc.truncation, f: mc.destroyed })); else out.push(T.clean);
+    if (mc.graze > 0.01) out.push(fill(T.graze, { v: mc.graze }));
+    if (mc.collapses) out.push(fill(T.collapsed, { n: mc.collapses }));
+    if (st.mach.heaps.length) out.push(fill(T.spoil, { list: st.mach.heaps.filter((x) => x.m3 > 0).map((x) => `${x.m3.toFixed(1)} m³ (${x.x}, ${x.y} m)`).join('; ') }));
+    if (mc.buried > 0) out.push(fill(T.buried, { a: mc.buried }));
+    sections.push({ h: T.machine, md: out.join(' ') });
+  }
   // The sequence: contexts in matrix order, with their sheets.
   const lines = rec.contexts.map((c) => `- **${T.us} ${c.id}**${c.kind ? ` (${c.kind})` : ''}${c.trench ? `, ${c.trench}` : ''}: ${c.description || c.interpText || '—'}${c.colour ? `; ${c.colour}` : ''}${c.texture ? `, ${c.texture}` : ''}${c.by ? ` — ${c.by}` : ''}`);
   sections.push({ h: T.sequence, md: lines.join('\n') || '—' });
@@ -72,8 +117,9 @@ export function paper(G, st, opts = {}) {
   const fl = Object.entries(byCat).map(([cat, fs]) => `- **${cat}** (${fs.length}): ${fs.slice(0, 12).map((f) => `${f.name}${f.us ? ` (${T.us} ${f.us})` : ''}, ${yearText(f.from, lang)}–${yearText(f.to, lang)}`).join('; ')}${fs.length > 12 ? '…' : ''}`);
   sections.push({ h: T.finds, md: `${fl.join('\n') || '—'}\n\n${T.deposit}` });
   sections.push({ h: T.narrative, md: rec.notes.length ? rec.notes.map((n) => `${n.text}${n.by ? ` (${n.by})` : ''}`).join('\n\n') : T.nonarr });
+  if (mi) ack.unshift(fill(T.funded, { f: nm(G.funders[mi.funder]?.name) || '—', i: nm(G.institutions[mi.institution]?.name) || mi.institution }));
   if (ack.length) sections.push({ h: T.ack, md: ack.join(' ') });
-  const refs = ['Harris, E. C. (1979, 2nd ed. 1989). *Principles of Archaeological Stratigraphy*. London: Academic Press.', ...rec.site.refs];
+  const refs = ['Harris, E. C. (1979, 2nd ed. 1989). *Principles of Archaeological Stratigraphy*. London: Academic Press.', ...(st.geo?.surveys.length ? ['Gaffney, C., Gater, J. (2003). *Revealing the Buried Past: Geophysics for Archaeologists*. Stroud: Tempus.', 'English Heritage (2008). *Geophysical Survey in Archaeological Field Evaluation*. 2nd ed. Swindon: English Heritage.'] : []), ...rec.site.refs];
   sections.push({ h: T.refs, md: refs.map((r) => `- ${r}`).join('\n') });
   return { title: fill(T.title, { site: rec.site.name }), authors, order, acknowledged: order.acknowledged.map((p) => p.name), etAl: order.etAl.map((p) => p.name), sections, score: sc, rec, lang };
 }
@@ -107,6 +153,18 @@ export function paperHtml(G, st, opts = {}) {
   const body = p.sections.map((s) => {
     let h = `<h2>${s.h}</h2>\n${mdToHtml(s.md)}`;
     if (s.svg === 'matrix') { h += `<figure>${matrixSvg(rec, { judged: p.score.matrix?.judged })}<figcaption>Fig. ${figs.length + 1}</figcaption></figure>`; figs.push('matrix'); }
+    if (s.svg === 'survey') {
+      // Each survey's map, as the record keeps it (processed), at the site's scale.
+      const rt = runtime(G, st);
+      for (const x of st.geo.surveys) {
+        const d = rt.surveys.get(x.n); if (!d) continue;
+        const pr = processSurvey(d, x.steps, { depth: 0.5, velocity: x.velocity });
+        const img = gridImage(pr, 'grey');
+        const w = Math.round((x.box[2] - x.box[0]) * 24); const hh = Math.round((x.box[3] - x.box[1]) * 24);
+        h += `<figure><img alt="" width="${w}" height="${hh}" style="image-rendering:pixelated;max-width:100%;height:auto" src="data:image/png;base64,${base64(png(img.w, img.h, img.rgba))}"><figcaption>Fig. ${figs.length + 1}: ${x.inst} ${x.n}</figcaption></figure>`;
+        figs.push('survey');
+      }
+    }
     return h;
   }).join('\n');
   const sec = sectionSvg(G, st, rec, { axis: 'x', px: 8 });
