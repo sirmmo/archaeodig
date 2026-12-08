@@ -157,10 +157,10 @@ const RENDER = {
     const axis = focus?.axis || 'x';
     const len = axis === 'x' ? S.ny : S.nx;
     const at = focus?.at ?? app.E.D.bestSection(app.E.G, st, axis);
-    const slider = h('input', { type: 'range', min: 0, max: len - 1, value: at, oninput: (e) => { focus = { axis, at: Number(e.target.value) }; sec.innerHTML = app.E.D.sectionSvg(app.E.G, st, rec, { axis, at: Number(e.target.value), px: 8 }); } });
-    const sec = h('div', { class: 'svgbox', html: app.E.D.sectionSvg(app.E.G, st, rec, { axis, at, px: 8 }) });
+    const slider = h('input', { type: 'range', min: 0, max: len - 1, value: at, oninput: (e) => { focus = { axis, at: Number(e.target.value) }; sec.innerHTML = app.E.D.sectionSvg(app.E.G, st, rec, { axis, at: Number(e.target.value), pxm: 32 }); } });
+    const sec = h('div', { class: 'svgbox', html: app.E.D.sectionSvg(app.E.G, st, rec, { axis, at, pxm: 32 }) });
     return [
-      h('h4', {}, t('ui.drawings_plan')), h('div', { class: 'svgbox', html: app.E.D.planSvg(app.E.G, st, rec, { px: 8 }) }),
+      h('h4', {}, t('ui.drawings_plan')), h('div', { class: 'svgbox', html: app.E.D.planSvg(app.E.G, st, rec, { pxm: 32 }) }),
       h('h4', {}, t('ui.drawings_section')),
       h('div', { class: 'toggle-line' }, h('button', { 'aria-pressed': String(axis === 'x'), onclick: () => { focus = { axis: 'x', at: app.E.D.bestSection(app.E.G, st, 'x') }; refreshPanel(); } }, t('ui.drawings_we')), h('button', { 'aria-pressed': String(axis === 'y'), onclick: () => { focus = { axis: 'y', at: app.E.D.bestSection(app.E.G, st, 'y') }; refreshPanel(); } }, t('ui.drawings_sn')), slider),
       sec,
@@ -180,7 +180,7 @@ const RENDER = {
     return [h('div', { class: 'players' }, st.players.map((p) => {
       const s = sc.players[p.i];
       const tr = st.trenches.filter((q) => q.by === p.i).map((q) => `T${q.slot + 1}`).join(', ');
-      return h('div', { class: 'p' }, h('i', { class: 'dot', style: { background: p.color || '#ccc' } }), h('b', {}, p.name), h('span', { class: 'small' }, `${tr || '—'} · ${(p.dug * app.E.G.game.voxel ** 3).toFixed(2)} m³ · doc ${s.doc}`));
+      return h('div', { class: 'p' }, h('i', { class: 'dot', style: { background: p.color || '#ccc' } }), h('b', {}, p.name), h('span', { class: 'small' }, `${tr || '—'} · ${(p.dug * app.E.site(st).voxel ** 3).toFixed(2)} m³ · doc ${s.doc}`));
     })), app.coop ? h('p', { class: 'small' }, t('ui.online_code_share', { c: app.coop.rt.room })) : null];
   },
 
@@ -258,7 +258,7 @@ function sheet(u) {
     h('label', {}, t('ui.sheet_interp'), sel('interp', INTERPS, 'interp')),
     h('div', {}, t('ui.sheet_description')),
     h('textarea', { onchange: (e) => set('description', e.target.value) }, s.description || ''),
-    h('div', { class: 'stats' }, `${(u.vol * G.game.voxel ** 3).toFixed(3)} m³ · ${t('ui.sheet_finds', { n: finds.length })}${tpq ? ` · ${t('ui.sheet_tpq', { y: years(tpq.from, tpq.from) })}` : ''}${u.origin ? ` · ${E.coords(st, ...u.origin).join(' / ')} m` : ''}`),
+    h('div', { class: 'stats' }, `${(u.vol * E.site(st).voxel ** 3).toFixed(3)} m³ · ${t('ui.sheet_finds', { n: finds.length })}${tpq ? ` · ${t('ui.sheet_tpq', { y: years(tpq.from, tpq.from) })}` : ''}${u.origin ? ` · ${E.coords(st, ...u.origin).join(' / ')} m` : ''}`),
     samples.map((x) => h('div', { class: 'stats' }, sampleText(x))),
     h('div', { class: 'actions' },
       h('button', { onclick: () => doCmd({ t: 'active', us: u.n }) }, t('ui.sheet_dig_into')),

@@ -56,6 +56,6 @@ export function setupOnline({ startShared, onSharedChange }) {
       await startShared(coop);
       $('#room-chip').hidden = false;
       $('#room-chip').textContent = room;
-    } catch (e) { status.textContent = t('ui.online_error', { e: e.code || e.message }); }
+    } catch (e) { status.textContent = e.code === 'old-room' ? t('ui.online_old_room') : t('ui.online_error', { e: e.code || e.message }); }
   };
 }

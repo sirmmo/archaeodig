@@ -26,11 +26,11 @@ export function showPaper() {
     if (s.svg === 'matrix') parts.push(h('figure', { html: E.D.matrixSvg(rec, { judged: sc.matrix?.judged }) }));
   }
   parts.push(h('h2', {}, app.lang === 'it' ? 'Tavole' : 'Plates'),
-    h('figure', { html: E.D.planSvg(E.G, st, rec, { px: 7 }) }),
-    h('figure', { html: E.D.sectionSvg(E.G, st, rec, { axis: 'x', px: 7 }) }));
+    h('figure', { html: E.D.planSvg(E.G, st, rec, { pxm: 28 }) }),
+    h('figure', { html: E.D.sectionSvg(E.G, st, rec, { axis: 'x', pxm: 28 }) }));
   if (st.toggles.truth_reveal !== false) {
     const truth = E.record(st, { lang: app.lang, truth: true });
-    parts.push(h('h2', {}, t('ui.truth')), h('figure', { html: E.D.sectionSvg(E.G, st, truth, { axis: 'x', at: E.D.bestSection(E.G, st, 'x'), px: 7, truth: true }) }));
+    parts.push(h('h2', {}, t('ui.truth')), h('figure', { html: E.D.sectionSvg(E.G, st, truth, { axis: 'x', at: E.D.bestSection(E.G, st, 'x'), pxm: 28, truth: true }) }));
   }
   body.replaceChildren(...parts);
   $('#paper-back').onclick = () => { showScreen('dig'); app.view.setTruth(false); };

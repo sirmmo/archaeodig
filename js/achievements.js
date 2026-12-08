@@ -14,7 +14,8 @@ export function earned(st, seat = 0, ctx = {}) {
   if (mine.length) out.unlock.push('PRIMO_REPERTO');
   if (mine.filter((f) => f.how === 'in-situ' && st.toggles.recording).length >= 10) out.unlock.push('IN_POSTO');
   if (mine.filter((f) => f.how === 'sieve').length >= 10) out.unlock.push('SETACCIO');
-  if (st.toggles.recording && p.dug >= 300 && p.mixed / p.dug <= 0.05) out.unlock.push('PULITO');
+  // 4.7 m³ (300 voxels of the first grid's 25 cm), whatever the grid.
+  if (st.toggles.recording && p.dug * (st.voxel ?? 0.25) ** 3 >= 4.6875 && p.mixed / p.dug <= 0.05) out.unlock.push('PULITO');
   if (st.burials.some((b) => b.lifted)) out.unlock.push('RISPETTO');
   if (st.meta?.kind === 'osm' || /^(gobekli|saqqara)$/.test(st.place || '') ) { if (p.dug > 0) out.unlock.push('OSM'); }
   if (ctx.exported) out.unlock.push('ARCHIVIO');

@@ -88,7 +88,7 @@ function titleScene() {
       for (let z = 0; z < S.nz; z++) for (let y = 0; y < S.ny / 2; y++) for (let x = S.nx / 2; x < S.nx; x++) rt.dug[x + S.nx * (y + S.ny * z)] = 1;
       v.setDig(app.E, st);
       let yaw = 0.9;
-      v.view({ pitch: 0.42, dist: 82, yaw });
+      v.view({ pitch: 0.42, dist: 20.5, yaw });
       const spin = () => { yaw += 0.0012; v.view({ yaw }); titleLoop.raf = requestAnimationFrame(spin); };
       titleLoop.start = () => { v.resize(); v.start(); cancelAnimationFrame(titleLoop.raf); spin(); };
       titleLoop.stop = () => { v.stop(); cancelAnimationFrame(titleLoop.raf); };
@@ -182,6 +182,9 @@ async function resume() {
   if (!s) return;
   $('#loading').hidden = false;
   await new Promise((r) => setTimeout(r, 30));
+  // A dig saved on the first grid (25 cm voxels) cannot be replayed on this one: say so, and let it go.
+  const why = app.E.canLoad(s);
+  if (why) { $('#loading').hidden = true; toast(t(why === 'old-grid' ? 'ui.save_old_grid' : 'ui.save_unreadable'), true, 8000); store.del('save'); $('#btn-resume').hidden = true; return; }
   try { app.coop = null; app.seat = 0; await enterDig(app.E.load(s)); } catch (e) { console.error(e); toast(String(e.message || e), true, 5000); store.del('save'); }
   $('#loading').hidden = true;
 }
@@ -384,7 +387,7 @@ export function afterCmd(r, c, seat) {
 function syncFinds() {
   const st = app.st;
   const S = app.E.runtime(st).S;
-  const list = st.exposed.map((e) => { const f = S.finds[e.find - 1]; const d = app.E.G.finds[f.type]; return { key: e.find, x: f.x, y: f.y, z: f.z, model: d.model, color: d.color }; });
+  const list = st.exposed.map((e) => { const f = S.finds[e.find - 1]; const d = app.E.G.finds[f.type]; return { key: e.find, x: f.x, y: f.y, z: f.z, dip: f.dip, az: f.az, spin: f.spin, model: d.model, color: d.color }; });
   app.view.setFinds(list);
 }
 function syncSlots() {
@@ -452,7 +455,7 @@ function onHover(x, y) {
   const box = $('#hover');
   if (!p) { app.view.highlight(null); box.hidden = true; return; }
   const tool = app.E.G.tools[app.tool];
-  app.view.highlight({ ...p, box: tool.box, color: tool.follows ? 0xfff3c4 : 0xffb38a });
+  app.view.highlight({ ...p, box: app.E.footprint(st, app.tool), color: tool.follows ? 0xfff3c4 : 0xffb38a });
   const S = app.E.runtime(st).S;
   const u = S.units[S.unit[p.x + S.nx * (p.y + S.ny * p.z)]];
   const c = app.E.coords(st, p.x, p.y, p.z);
