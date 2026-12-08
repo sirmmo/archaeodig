@@ -92,5 +92,23 @@ p = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })
 await p.setContent(`<body style="margin:0;background:#2b2118;display:flex;gap:60px;align-items:center;justify-content:center;height:1080px">${phones.map((b) => `<img src="data:image/png;base64,${b}" style="height:960px;border-radius:28px;border:6px solid #111;box-shadow:0 20px 60px #0008">`).join('')}</body>`);
 await p.waitForTimeout(500);
 await p.screenshot({ path: `${out}/screenshot-5-phone.png` });
+// The fieldwork: a GPR depth slice at Marzabotto, the excavator stripping the terramare, the mission board.
+p = await open(1920, 1080);
+await p.evaluate(() => window.__archaeodig.start({ place: 'marzabotto', seed: 'gpr-1', preset: 'stratigraphy' }));
+await p.waitForTimeout(2000);
+await p.evaluate(() => { const A = window.__archaeodig; A.act({ t: 'survey', inst: 'gpr', spacing: 0.25 }); A.fw.depth = 0.7; A.fw.palette = 'grey'; A.fw.show = 1; A.app.view.view({ yaw: -0.4, pitch: 1.1, dist: 15, target: [6, 6, 3] }); A.openPanel('survey'); });
+await p.waitForTimeout(1500);
+await p.screenshot({ path: `${out}/screenshot-6-survey.png` });
+await p.evaluate(() => window.__archaeodig.start({ place: 'terramare', seed: 'montale-7', preset: 'light' }));
+await p.waitForTimeout(2000);
+await p.evaluate(() => { const A = window.__archaeodig; A.act({ t: 'survey', inst: 'gradiometer', spacing: 0.5 }); A.setTool('machine'); A.fw.machine = 'excavator'; A.stripLine([14, 30], [80, 30], true); });
+await p.waitForTimeout(1500);
+await p.evaluate(() => { const A = window.__archaeodig; A.app.view.view({ yaw: -0.25, pitch: 0.55, dist: 15, target: [7, 3, 3] }); A.stripLine([14, 40], [80, 40], true, true); });
+await p.waitForTimeout(2500);
+await p.screenshot({ path: `${out}/screenshot-7-machine.png` });
+await p.evaluate(() => { try { localStorage.removeItem('archaeodig.career'); } catch {} window.__archaeodig.career(); });
+await p.waitForTimeout(800);
+await p.screenshot({ path: `${out}/screenshot-8-missions.png` });
+await p.close();
 await browser.close();
 console.log('store art written', readFileSync ? '' : '');
