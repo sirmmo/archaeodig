@@ -69,10 +69,11 @@ function footprints(G, st, truth) {
   const S = rt.S;
   const per = new Map();
   const n2 = S.nx * S.ny;
-  for (let i = 0; i < rt.dug.length; i++) {
+  const each = truth ? { length: S.unit.length, at: (j) => j } : { length: rt.dugList.length, at: (j) => rt.dugList[j] };
+  for (let j = 0; j < each.length; j++) {
+    const i = each.at(j);
     const k = truth ? S.unit[i] : rt.attr[i];
-    if (!k || (truth && false)) continue;
-    if (!truth && !rt.dug[i]) continue;
+    if (!k) continue;
     const c = i % n2;
     if (!per.has(k)) per.set(k, new Set());
     per.get(k).add(c);
@@ -114,7 +115,7 @@ export function plansGeojson(G, st, rec, opts = {}) {
 export function planSvg(G, st, rec, opts = {}) {
   const rt = runtime(G, st);
   const S = rt.S;
-  const px = opts.px || 12;
+  const px = pxOf(S, opts);
   const W = S.nx * px; const H = S.ny * px;
   const per = footprints(G, st, !!opts.truth);
   const parts = [];
@@ -134,10 +135,10 @@ export function planSvg(G, st, rec, opts = {}) {
       const wide = cells.size > area * 0.25;
       parts.push(`<path d="${d}" fill="${fill}" fill-opacity="${wide ? 0.18 : 0.6}" fill-rule="evenodd" stroke="#2a2018" stroke-width="${wide ? 0.8 : 1.5}"${wide ? ' stroke-dasharray="3 2"' : ''}/>`);
     }
-    if (cells.size < 6) continue;   // too small to letter
+    if (cells.size * S.voxel ** 2 < 0.375) continue;   // too small to letter (under 0.4 m²)
     let sx = 0; let sy = 0;
     for (const c of cells) { sx += c % S.nx; sy += Math.floor(c / S.nx); }
-    parts.push(`<text x="${((sx / cells.size) + 0.5) * px}" y="${H - ((sy / cells.size) + 0.5) * px}" font-size="${Math.max(10, px)}" text-anchor="middle" dominant-baseline="middle" font-family="Courier Prime, monospace" fill="#1d150f" stroke="#fffaf0" stroke-width="3" paint-order="stroke">${esc(k)}</text>`);
+    parts.push(`<text x="${(((sx / cells.size) + 0.5) * px).toFixed(1)}" y="${(H - ((sy / cells.size) + 0.5) * px).toFixed(1)}" font-size="${Math.max(10, Math.min(16, px))}" text-anchor="middle" dominant-baseline="middle" font-family="Courier Prime, monospace" fill="#1d150f" stroke="#fffaf0" stroke-width="3" paint-order="stroke">${esc(k)}</text>`);
   }
   for (const tr of st.trenches) {
     const [x0, y0, x1, y1] = tr.box;
@@ -168,7 +169,7 @@ export function sectionSvg(G, st, rec, opts = {}) {
   const across = axis === 'x' ? S.ny : S.nx;
   let at = Math.max(0, Math.min(across - 1, opts.at ?? Math.floor(across / 2)));
   if (opts.at === undefined && !opts.truth) at = bestSection(G, st, axis);
-  const px = opts.px || 12;
+  const px = pxOf(S, opts);
   const truth = !!opts.truth;
   const idx = (u, z) => (axis === 'x' ? u + S.nx * (at + S.ny * z) : at + S.nx * (u + S.ny * z));
   const usOf = new Map();
@@ -186,41 +187,51 @@ export function sectionSvg(G, st, rec, opts = {}) {
     const up = z + 1 < S.nz ? idx(u, z + 1) : -1;
     return off.some((j) => j >= 0 && !solidAt(rt, j)) || up < 0 || !solidAt(rt, up) || (u > 0 && !solidAt(rt, idx(u - 1, z))) || (u < len - 1 && !solidAt(rt, idx(u + 1, z)));
   };
-  const rects = []; const lines = []; const labels = new Map();
+  // Each unit's seen cells merged into polygons: one path a unit, its outline drawn (the
+  // boundaries between units, and the section's edge), rather than a square a voxel.
+  const per = new Map(); const labels = new Map();
   for (let u = 0; u < len; u++) {
     for (let z = 0; z <= zTop; z++) {
       const k = cell(u, z);
       if (!k || !seen(u, z)) continue;
-      const unit = S.units[k];
-      const soil = G.soils[unit.soil];
-      const y = H - (z + 1) * px;
-      const shade = truth ? 0 : ((u * 7 + z * 13) % 5) * 0.012;
-      const rgb = soil ? soil.rgb.map((c) => c - shade) : [0.7, 0.7, 0.7];
-      rects.push(`<rect x="${u * px}" y="${y}" width="${px + 0.5}" height="${px + 0.5}" fill="${hex(rgb)}"/>`);
-      if (u + 1 < len) { const k2 = cell(u + 1, z); if (k2 && k2 !== k && seen(u + 1, z)) lines.push(`M${(u + 1) * px},${y}v${px}`); }
-      if (z + 1 <= zTop) { const k2 = cell(u, z + 1); if (k2 && k2 !== k && seen(u, z + 1)) lines.push(`M${u * px},${y}h${px}`); }
+      if (!per.has(k)) per.set(k, []);
+      per.get(k).push(u + len * z);
       const l = labels.get(k) || { su: 0, sz: 0, n: 0 };
       l.su += u; l.sz += z; l.n++;
       labels.set(k, l);
     }
   }
+  const paths = []; const edgeD = [];
+  const fmt = (v) => +v.toFixed(1);
+  for (const [k, cells] of [...per].sort((a, b) => a[0] - b[0])) {
+    const soil = G.soils[S.units[k].soil];
+    const fill = soil ? hex(soil.rgb) : '#b3b3b3';
+    const d = polygons(outline(cells, len)).map((p) => p.map((ring) => `M${ring.map(([x, y]) => `${fmt(x * px)},${fmt(H - y * px)}`).join('L')}Z`).join('')).join('');
+    if (d) { paths.push(`<path d="${d}" fill="${fill}" fill-rule="evenodd"/>`); edgeD.push(d); }
+  }
+  const edges = edgeD.join('');
   const text = [];
   for (const [k, l] of labels) {
-    if (l.n < 2) continue;
+    if (l.n * S.voxel ** 2 < 0.125) continue;
     const name = truth ? String(k) : (usOf.get(k) || ['?']).join('=');
-    text.push(`<text x="${(l.su / l.n + 0.5) * px}" y="${H - (l.sz / l.n + 0.5) * px}" font-size="${Math.max(9, px * 0.9)}" text-anchor="middle" dominant-baseline="middle" fill="#14100c" stroke="#fffaf0" stroke-width="2.5" paint-order="stroke">${esc(name)}</text>`);
+    text.push(`<text x="${fmt((l.su / l.n + 0.5) * px)}" y="${fmt(H - (l.sz / l.n + 0.5) * px)}" font-size="${Math.max(9, px * 0.9)}" text-anchor="middle" dominant-baseline="middle" fill="#14100c" stroke="#fffaf0" stroke-width="2.5" paint-order="stroke">${esc(name)}</text>`);
   }
   const v = S.voxel;
   const scale = [];
   for (let m = 0; m * (1 / v) <= len; m++) scale.push(`<line x1="${m * (1 / v) * px}" y1="${H + 4}" x2="${m * (1 / v) * px}" y2="${H + 10}"/><text x="${m * (1 / v) * px}" y="${H + 22}" text-anchor="middle">${m}</text>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -24 ${W + 40} ${H + 60}" width="${W + 40}" height="${H + 60}" font-family="Courier Prime, monospace">
 <rect x="-20" y="-24" width="${W + 40}" height="${H + 60}" fill="#fbf6ea"/>
-${rects.join('')}
-<path d="${lines.join('')}" stroke="#1d150f" stroke-width="1.6" fill="none"/>
+${paths.join('\n')}
+<path d="${edges}" stroke="#1d150f" stroke-width="1.4" stroke-linejoin="round" fill="none"/>
 ${text.join('\n')}
 <g stroke="#3a2a1a" fill="#3a2a1a" font-size="11">${scale.join('')}</g>
 <text x="0" y="-8" font-size="12" fill="#3a2a1a">${esc(rec.site.name)} — ${truth ? 'ground truth' : 'sezione / section'} ${axis === 'x' ? 'W–E' : 'S–N'} @ ${(at * v).toFixed(2)} m</text>
 </svg>`;
+}
+
+/** Pixels a voxel: `px`, or `pxm` pixels a metre (48 by default: 12 a voxel of 25 cm). */
+function pxOf(S, opts) {
+  return opts.px || (opts.pxm || 48) * S.voxel;
 }
 
 /** The section line with the most trench wall to see: the line beside the most dug voxels. */
@@ -229,16 +240,18 @@ export function bestSection(G, st, axis = 'x') {
   const S = rt.S;
   const across = axis === 'x' ? S.ny : S.nx;
   const len = axis === 'x' ? S.nx : S.ny;
-  let best = -1; let at = Math.floor(across / 2);
-  for (let a = 1; a < across - 1; a++) {
-    let n = 0;
-    for (let u = 0; u < len; u++) for (let z = 0; z < S.nz; z++) {
-      const i = axis === 'x' ? u + S.nx * (a + S.ny * z) : a + S.nx * (u + S.ny * z);
-      const j = axis === 'x' ? u + S.nx * (a - 1 + S.ny * z) : a - 1 + S.nx * (u + S.ny * z);
-      if (solidAt(rt, i) && rt.dug[j]) n++;
-    }
-    if (n > best) { best = n; at = a; }
+  // For each line, the solid voxels standing beside a dug one (on the line before it).
+  const n = new Int32Array(across);
+  for (const j of rt.dugList) {
+    const x = j % S.nx; const y = Math.floor(j / S.nx) % S.ny; const z = Math.floor(j / (S.nx * S.ny));
+    const a = (axis === 'x' ? y : x) + 1;
+    if (a < 1 || a >= across - 1) continue;
+    const i = axis === 'x' ? x + S.nx * (a + S.ny * z) : a + S.nx * (y + S.ny * z);
+    if (solidAt(rt, i)) n[a]++;
   }
+  let best = -1; let at = Math.floor(across / 2);
+  for (let a = 1; a < across - 1; a++) if (n[a] > best) { best = n[a]; at = a; }
+  void len;
   return at;
 }
 

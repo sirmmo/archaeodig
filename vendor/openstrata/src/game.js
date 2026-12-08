@@ -38,9 +38,9 @@ export const KINDS = ['deposit', 'cut', 'structure', 'natural', 'interface'];
 
 /** What a game.toml may leave out. */
 export const DEFAULTS = {
-  game: { voxel: 0.25, language: 'it', languages: ['it', 'en'], season: 0 },
+  game: { voxel: 0.25, unit: null, language: 'it', languages: ['it', 'en'], season: 0 },
   score: { boundary: 25, recording: 25, matrix: 25, dating: 10, finds: 15, sequence_penalty: 2, mixed_threshold: 0.75 },
-  tool: { box: [1, 1, 1], follows: false, notice: { large: 0.9, small: 0.5, tiny: 0.05 }, damage: 0, minutes: 1, sieve: false },
+  tool: { box: null, size: null, follows: false, notice: { large: 0.9, small: 0.5, tiny: 0.05 }, damage: 0, minutes: 1, sieve: false },
   formation: { places: 4, residual: 0.15, intrusive: 0.01, oldwood: 120, c14_sigma: 35 },
 };
 
@@ -79,6 +79,11 @@ export async function loadGame(read, opts = {}) {
 
   const G = { params, version: 1 };
   G.game = { ...DEFAULTS.game, ...(root.game || {}) };
+  // The voxel's edge and the unit of the scripts' lengths, in metres. A game written for one grid
+  // keeps its sites' real sizes on another: only `voxel` changes.
+  if (!isNum(G.game.voxel) || G.game.voxel < 0.01 || G.game.voxel > 4) errors.push(`game.toml: game.voxel: ${JSON.stringify(G.game.voxel)}: the voxel's edge in metres (0.01 to 4)`);
+  if (G.game.unit === null || G.game.unit === undefined) G.game.unit = G.game.voxel;
+  if (!isNum(G.game.unit) || G.game.unit <= 0 || G.game.unit > 10) errors.push(`game.toml: game.unit: ${JSON.stringify(G.game.unit)}: the scripts' unit of length in metres`);
   G.score = { ...DEFAULTS.score, ...(root.score || {}) };
   G.formation = { ...DEFAULTS.formation, ...(root.formation || {}) };
   G.language = G.game.language;
@@ -124,10 +129,25 @@ export async function loadGame(read, opts = {}) {
     return { items };
   });
 
+  // A tool's footprint: `size` [east, north, down] in metres, or `box` in voxels of the game's grid
+  // (as it was written for). Either way the engine keeps it in metres and makes it voxels on the
+  // dig's own grid (src/engine.js, footprint).
   G.tools = declare('tool', (x, it) => {
     const t = { ...DEFAULTS.tool, ...x, notice: { ...DEFAULTS.tool.notice, ...(x.notice || {}) } };
-    if (!Array.isArray(t.box) || t.box.length !== 3 || !t.box.every((n) => Number.isInteger(n) && n >= 1 && n <= 5)) bad(it, 'box', 'box is [x, y, z] voxels, 1 to 5 each');
-    return { box: t.box, follows: !!t.follows, notice: t.notice, damage: t.damage, minutes: t.minutes, sieve: !!t.sieve, icon: x.icon || x.id, toggle: x.toggle || null };
+    let size = null;
+    if (t.size !== null && t.size !== undefined) {
+      if (!Array.isArray(t.size) || t.size.length !== 3 || !t.size.every((n) => isNum(n) && n > 0 && n <= 3)) bad(it, 'size', 'size is [east, north, down] in metres, above 0 and at most 3 each');
+      else size = t.size.slice();
+    } else {
+      const box = t.box || [1, 1, 1];
+      if (!Array.isArray(box) || box.length !== 3 || !box.every((n) => Number.isInteger(n) && n >= 1 && n <= 5)) bad(it, 'box', 'box is [x, y, z] voxels, 1 to 5 each');
+      else size = box.map((n) => n * G.game.voxel);
+    }
+    size ||= [G.game.voxel, G.game.voxel, G.game.voxel];
+    const box = size.map((m) => Math.max(1, Math.round(m / G.game.voxel)));
+    if (box.some((n) => n > 40)) bad(it, 'size', 'a tool of more than 40 voxels a side');
+    const load = isNum(x.load) && x.load > 0 ? x.load : null;
+    return { size, box, follows: !!t.follows, notice: t.notice, damage: t.damage, minutes: t.minutes, sieve: !!t.sieve, icon: x.icon || x.id, toggle: x.toggle || null, load };
   });
   if (!Object.keys(G.tools).length) errors.push('game.toml: a game needs at least one [[tool]]');
 

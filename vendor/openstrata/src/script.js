@@ -11,7 +11,7 @@
 //   end
 //
 //   site terramare                    # a site's history, run in order, oldest first
-//       size 48 48 26                 # voxels: east, north, up
+//       size 48 48 26                 # in the game's unit of length ([game] unit): east, north, up
 //       natural soil=gravel thick=3
 //       phase bm from=-1650 to=-1450   # the statements after it happen in this phase
 //       bank soil=bank-clay shape=ring r=17 width=6 height=3
@@ -30,7 +30,7 @@ export class ScriptError extends Error {}
 
 /** Verbs, with the keys each takes (any statement also takes chance, repeat, interp, label). */
 export const VERBS = {
-  size: 'x y z (positional): the site block in voxels',
+  size: 'x y z (positional): the site block, in the game\'s unit of length (every length in a script is)',
   natural: 'soil, thick, noise: a natural (geological) deposit at the bottom',
   layer: 'soil, thick, mode (drape|level), area (all|inside|outside|centre|ring), finds: a deposit over the surface',
   flood: 'soil, thick, finds: a water-laid deposit that levels the hollows first (original horizontality)',
@@ -39,12 +39,12 @@ export const VERBS = {
   dump: 'soil, n, r, height, finds: heaps (middens, occupation mounds)',
   bank: 'soil, shape (ring|line), r, width, height, finds: an embankment',
   ditch: 'shape (ring|line), r, width, depth, open (yes|no), fill, finds: a ditch, open (filled later) or filled at once',
-  pits: 'n, r, depth, fill (soil[,soil...]), kind (pit|cesspit|well|shaft|posthole), lining, finds, where (inside|outside|any): cuts and their fills',
+  pits: 'n, r, depth, fill (soil[,soil...]), kind (pit|cesspit|well|shaft|posthole), lining, lining_width, finds, where (inside|outside|any): cuts and their fills',
   postholes: 'n or grid (dx,dy), r, depth, pipe, packing, area: posts and their pipes',
   building: 'size (w,h), wall, width, height, foundation, floor, door, hearth, unit, n, where: walls on footings, a floor inside',
-  town: 'block (w,h), street, wall, height, foundation, floor, street_soil, unit: an orthogonal grid of streets and houses',
-  enclosure: 'r, wall, width, height, pillars, pillar, floor: a round enclosure with T-shaped pillars',
-  mastaba: 'size (w,h), wall, height, shaft, shaft_r, fill: a mudbrick superstructure over a burial shaft',
+  town: 'block (w,h), street, wall, height, foundation, floor, street_soil, unit, well, well_r, well_chance, well_lining, well_fill: an orthogonal grid of streets and houses',
+  enclosure: 'r, wall, width, height, pillars, pillar, pillar_height, central_height, floor: a round enclosure with T-shaped pillars',
+  mastaba: 'size (w,h), wall, width, core, height, shaft, shaft_r, fill: a mudbrick superstructure (battered walls round a core) over a burial shaft',
   graves: 'n, size (l,w), depth, fill, goods: inhumations, recorded with respect (or left out when human remains are off)',
   hearth: 'soil, r, n: hearths on the floors of this phase',
   collapse: 'of (stone|mudbrick|brick|wood|all), soil, reach, thick, keep: walls fall: an interface of destruction cuts their tops, rubble lies around',
@@ -52,7 +52,7 @@ export const VERBS = {
   robbing: 'of, fill, finds, share: robber trenches that take the walls\' stone away',
   backfill: 'soil, finds: the open features of this phase deliberately filled in',
   erode: 'depth, above: an erosion surface (an interface unit) that truncates what lies high',
-  topsoil: 'soil, thick, turf: the modern ploughsoil and its turf',
+  topsoil: 'soil, thick, furrow, turf: the modern ploughsoil, its furrows, and its turf',
   phase: 'id (positional), from, to: the period the next statements belong to',
   use: 'process (positional): run a process block',
 };
@@ -123,7 +123,7 @@ export function scriptBlocks(file, text) {
 export function checkScripts(G, errors) {
   const soils = new Set(Object.keys(G.soils));
   const sets = new Set(Object.keys(G.findsets));
-  const soilKeys = ['soil', 'fill', 'pipe', 'packing', 'wall', 'floor', 'street_soil', 'lining', 'pillar', 'turf'];
+  const soilKeys = ['soil', 'fill', 'pipe', 'packing', 'wall', 'floor', 'street_soil', 'lining', 'pillar', 'turf', 'core'];
   const visit = (owner, body) => {
     for (const s of body) {
       const at = `${s.file}:${s.line}: ${owner}`;

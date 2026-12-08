@@ -85,12 +85,15 @@ export function score(G, st) {
   const S = rt.S;
   const T = st.toggles;
   const W = G.score;
-  const players = st.players.map((p) => ({ i: p.i, name: p.name, dug: p.dug, mixed: p.mixed, seq: p.seq, sheets: [], edgesRight: 0, edgesWrong: 0, phases: [], lifted: 0, sieved: 0, finds: 0 }));
+  // Volumes are judged in cubic metres, so a finer grid (more, smaller voxels) scores alike.
+  const v3 = S.voxel ** 3;
+  const players = st.players.map((p) => ({ i: p.i, name: p.name, dug: p.dug, m3: p.dug * v3, seqM3: p.seq * v3, mixed: p.mixed, seq: p.seq, sheets: [], edgesRight: 0, edgesWrong: 0, phases: [], lifted: 0, sieved: 0, finds: 0 }));
 
   // The units dug, and how much of each.
   const dugOf = new Map();
-  for (let i = 0; i < rt.dug.length; i++) if (rt.dug[i]) { const u = S.unit[i]; dugOf.set(u, (dugOf.get(u) || 0) + 1); }
-  const substantial = [...dugOf].filter(([u, n]) => n >= Math.min(12, S.units[u].volume * 0.3) && !S.units[u].lost).map(([u]) => u);
+  for (const i of rt.dugList) { const u = S.unit[i]; dugOf.set(u, (dugOf.get(u) || 0) + 1); }
+  // A unit substantially dug: 0.19 m³ of it (twelve voxels of 25 cm), or 30% of it.
+  const substantial = [...dugOf].filter(([u, n]) => n >= Math.min(0.1875 / v3, S.units[u].volume * 0.3) && !S.units[u].lost).map(([u]) => u);
 
   // Recording: sheets, and every substantially dug unit (and the cuts of the fills emptied) covered.
   const sheets = st.us.map((u) => ({ u, q: sheetQuality(G, st, rt, u) }));
@@ -144,8 +147,7 @@ export function score(G, st) {
   // Finds: of those in the soil dug (human remains apart), how many were recovered, how.
   let inDug = 0;
   const seen = new Set();
-  for (let i = 0; i < rt.dug.length; i++) {
-    if (!rt.dug[i]) continue;
+  for (const i of rt.dugList) {
     const fi = S.findAt.get(i);
     if (fi === undefined || seen.has(fi) || S.finds[fi].human) continue;
     seen.add(fi); inDug++;
@@ -177,7 +179,9 @@ export function documentation(pl, T = {}) {
   const edges = pl.edgesRight * 1 - pl.edgesWrong * 0.6;
   const phases = pl.phases.reduce((a, q) => a + q, 0) * 3;
   const finds = pl.lifted * 0.35 + pl.sieved * 0.15;
-  const clean = T.recording && pl.dug ? (1 - pl.mixed / pl.dug) * Math.min(pl.dug, 400) / 100 - pl.seq * 0.05 : 0;
+  // Clean digging counts up to 6.25 m³; each 0.016 m³ (a 25 cm voxel) dug out of sequence costs 0.05.
+  const m3 = pl.m3 ?? pl.dug * 0.015625; const seqM3 = pl.seqM3 ?? pl.seq * 0.015625;
+  const clean = T.recording && pl.dug ? (1 - pl.mixed / pl.dug) * Math.min(m3, 6.25) / 1.5625 - seqM3 * 3.2 : 0;
   return Math.round((sheets + edges + phases + finds + clean) * 100) / 100;
 }
 
@@ -185,11 +189,13 @@ export function documentation(pl, T = {}) {
  * The excavation report's author list: { authors (best documentation first), acknowledged (dug
  * much, recorded little), etAl (neither) }. A threshold `min` of documentation makes an author.
  */
-export function authorOrder(sc, { min = 2, digger = 40 } = {}) {
+export function authorOrder(sc, { min = 2, digger = 0.625 } = {}) {
   const ps = sc.players.slice();
   const authors = ps.filter((p) => p.doc >= min).sort((a, b) => b.doc - a.doc || b.sheets.length - a.sheets.length || a.i - b.i);
   const rest = ps.filter((p) => p.doc < min);
-  const acknowledged = rest.filter((p) => p.dug >= digger).sort((a, b) => b.dug - a.dug || a.i - b.i);
-  const etAl = rest.filter((p) => p.dug < digger).sort((a, b) => a.i - b.i);
+  // Who dug at least `digger` cubic metres is thanked.
+  const vol = (p) => p.m3 ?? p.dug * 0.015625;
+  const acknowledged = rest.filter((p) => vol(p) >= digger).sort((a, b) => b.dug - a.dug || a.i - b.i);
+  const etAl = rest.filter((p) => vol(p) < digger).sort((a, b) => a.i - b.i);
   return { authors, acknowledged, etAl };
 }

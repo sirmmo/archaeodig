@@ -25,7 +25,7 @@
 // fingerprint and every browser of a shared dig, applying the same commands in the same order,
 // agrees.
 import { seedFrom, rand } from './rng.js';
-import { generateSite } from './formation.js';
+import { generateSite, GRID } from './formation.js';
 import { fingerprint as fp } from './fingerprint.js';
 import { normalise } from './matrix.js';
 import { radiocarbon } from './dating.js';
@@ -50,9 +50,10 @@ export function resolveToggles(G, preset, overrides = {}) {
   return out;
 }
 
-/** Trench slots of a shared site: squares of `size` voxels with baulks (testimoni) between. */
-export function slots(S, size = 16, baulk = 2) {
+/** Trench slots of a shared site: squares of `size` metres with baulks (testimoni) of `baulk` metres between. */
+export function slots(S, sizeM = 4, baulkM = 0.5) {
   const out = [];
+  const size = Math.max(2, Math.round(sizeM / S.voxel)); const baulk = Math.max(1, Math.round(baulkM / S.voxel));
   const n = (len) => Math.max(1, Math.floor((len - baulk) / (size + baulk)));
   const kx = n(S.nx); const ky = n(S.ny);
   const ox = Math.floor((S.nx - (kx * (size + baulk) - baulk)) / 2);
@@ -70,19 +71,24 @@ export function createDig(G, opts = {}) {
   const site = opts.site || place?.site;
   if (!G.sites[site]) throw new Error(`no site ${site}`);
   const toggles = resolveToggles(G, opts.preset, opts.toggles);
+  // The grid: the game's voxel, or the one a save was made on.
+  const voxel = Number(opts.voxel ?? G.game.voxel);
+  if (!(voxel > 0)) throw new Error(`bad voxel ${opts.voxel}`);
   const players = (opts.players || [{ name: 'Archeologo' }]).map((p, i) => ({
     i, name: String(p.name || `#${i + 1}`).slice(0, 24), color: p.color || '', peer: p.peer ?? null, active: null,
     dug: 0, mixed: 0, seq: 0, lifted: 0, sieved: 0, damaged: 0, destroyed: 0, minutes: 0, actions: 0,
   }));
   const st = {
-    v: 1, game: G.game.id, site, place: opts.place || null, seed: String(opts.seed ?? 'strata'), preset: opts.preset || null,
+    v: SAVE_VERSION, game: G.game.id, site, place: opts.place || null, seed: String(opts.seed ?? 'strata'), preset: opts.preset || null, voxel, grid: GRID,
     toggles, size: opts.size || null, shared: !!opts.shared, meta: opts.meta || null,
     rng: seedFrom(`dig|${opts.seed}`), players, cmds: [], minutes: 0, ended: false,
     trenches: [], us: [], finds: [], exposed: [], buckets: {}, edges: [], phases: [], samples: [], photos: [], notes: [], burials: [],
     counters: { us: 0, find: 0, sample: 0 },
   };
   const rt = runtime(G, st);
-  if (!st.shared) st.trenches.push({ slot: 0, by: 0, box: [2, 2, rt.S.nx - 3, rt.S.ny - 3] });
+  // Alone, the whole site but a margin of half a metre is your trench.
+  const m = Math.max(1, Math.round(0.5 / voxel));
+  if (!st.shared) st.trenches.push({ slot: 0, by: 0, box: [m, m, rt.S.nx - 1 - m, rt.S.ny - 1 - m] });
   return st;
 }
 
@@ -92,11 +98,13 @@ export function runtime(G, st) {
   if (rt) return rt;
   const T = st.toggles;
   const S = generateSite(G, st.site, st.seed, {
-    human: T.human_remains !== false, size: st.size || undefined,
+    human: T.human_remains !== false, size: st.size || undefined, voxel: st.voxel ?? G.game.voxel,
     residual: T.residuality === false ? 0 : undefined, intrusive: 'intrusions' in T && !T.intrusions ? 0 : undefined,
   });
   const n = S.nx * S.ny * S.nz;
-  rt = { S, dug: new Uint8Array(n), attr: new Uint16Array(n), later: truthLater(S) };
+  // dug: a byte a voxel; dugList: the voxels dug, in order (what the record and the score walk,
+  // rather than every voxel of the site).
+  rt = { S, dug: new Uint8Array(n), dugList: [], attr: new Uint16Array(n), later: truthLater(S) };
   RT.set(st, rt);
   return rt;
 }
@@ -119,6 +127,11 @@ function truthLater(S) {
 }
 
 const err = (msg, extra = {}) => ({ ok: false, msg, ...extra });
+
+/** A tool's footprint in voxels of a grid: [east, north, down], from its size in metres. */
+export function footprint(tool, voxel) {
+  return tool.size.map((m) => Math.max(1, Math.round(m / voxel)));
+}
 
 /** Applies one command made by player `by`. Returns { ok, ... } (and logs it when it changed the dig). */
 export function act(G, st, c, by = 0) {
@@ -189,7 +202,9 @@ const COMMANDS = {
     const i0 = ix(S, x, y, z);
     const u0 = S.unit[i0];
     if (S.units[u0].human) return err('human-remains');
-    if (st.exposed.some((e) => { const f = S.finds[e.find - 1]; return f.x === x && f.y === y && f.z === z + 1; })) return err('find-on-top');
+    // Finds lying in place: nothing is dug from under them.
+    const under = new Set(st.exposed.map((e) => { const f = S.finds[e.find - 1]; return ix(S, f.x, f.y, f.z - 1); }));
+    if (under.has(ix(S, x, y, z))) return err('find-on-top');
     // The context: the active US, a new one here, or (without recording) the unit itself.
     let us = null;
     if (st.toggles.recording) {
@@ -198,7 +213,7 @@ const COMMANDS = {
       if (!us) return err('no-us');
       p.active = us.n;
     }
-    const [bx, by, bz] = tool.box;
+    const [bx, by, bz] = footprint(tool, S.voxel);
     const x0 = x - Math.floor((bx - 1) / 2); const y0 = y - Math.floor((by - 1) / 2);
     const removed = [];
     const exposedNow = [];
@@ -212,7 +227,7 @@ const COMMANDS = {
         const u = S.unit[i];
         if (tool.follows && u !== u0) continue;
         if (S.units[u].human) { warnings.add('human-remains'); continue; }
-        if (st.exposed.some((e) => { const f = S.finds[e.find - 1]; return f.x === xx && f.y === yy && f.z === zz + 1; })) continue;
+        if (under.has(i)) continue;
         // Digging out of sequence: an earlier unit taken while a later one still stands beside it.
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           if (!solid(rt, xx + dx, yy + dy, zz)) continue;
@@ -220,6 +235,7 @@ const COMMANDS = {
           if (v !== u && rt.later.get(v)?.has(u) && S.units[v].kind !== 'structure') { warnings.add('sequence'); p.seq += 1; break; }
         }
         rt.dug[i] = 1;
+        rt.dugList.push(i);
         removed.push(i);
         const anchor = us ? us.anchor : u;
         if (us) {
@@ -238,7 +254,7 @@ const COMMANDS = {
           const damaged = st.toggles.fragile_finds !== false && ['pottery', 'glass', 'bone'].includes(def.category) && dmg < tool.damage;
           if (roll < (tool.notice[def.size] ?? 0.5)) {
             if (damaged) p.damaged += 1;
-            if (st.toggles.recording) { st.exposed.push({ find: fi + 1, by: p.i, us: us ? us.n : null, damaged }); exposedNow.push(fi + 1); } else exposedNow.push(collect(G, st, rt, fi, p, null, 'in-situ', damaged).n);
+            if (st.toggles.recording) { st.exposed.push({ find: fi + 1, by: p.i, us: us ? us.n : null, damaged }); exposedNow.push(fi + 1); under.add(ix(S, f.x, f.y, f.z - 1)); } else exposedNow.push(collect(G, st, rt, fi, p, null, 'in-situ', damaged).n);
           } else {
             const key = us ? String(us.n) : `u${u}`;
             (st.buckets[key] ||= { finds: [], voxels: 0, sieved: false }).finds.push({ find: fi + 1, damaged });
@@ -279,6 +295,7 @@ const COMMANDS = {
       const us = st.us.find((u) => u.anchor === c.burial) || null;
       for (const i of cells) {
         rt.dug[i] = 1;
+        rt.dugList.push(i);
         if (us) { rt.attr[i] = us.n; us.vol += 1; us.mix[c.burial] = (us.mix[c.burial] || 0) + 1; }
         const fi = S.findAt.get(i);
         if (fi !== undefined && !st.finds.some((r) => r.find === fi + 1)) collect(G, st, rt, fi, p, us ? us.n : null, S.finds[fi].human ? 'documented' : 'in-situ', false);
@@ -316,7 +333,9 @@ const COMMANDS = {
     b.lost = (b.lost || 0) + keep.length;
     b.sieved = true;
     p.sieved += 1;
-    const m = (sv?.minutes || 5) * Math.max(1, Math.ceil(b.voxels / 20));
+    // A load of the sieve at a time (20 voxels of 25 cm, unless the tool says otherwise).
+    const load = sv?.load || 0.3125;
+    const m = (sv?.minutes || 5) * Math.max(1, Math.ceil((b.voxels * rt.S.voxel ** 3) / load - 1e-9));
     p.minutes += m; st.minutes += m;
     return { ok: true, found };
   },
@@ -511,14 +530,44 @@ export function digFingerprint(G, st) {
   return fp({ st, dug: h });
 }
 
+/**
+ * The save's format. 1: the first grid, its voxel size implied (25 cm), made by the first
+ * formation simulator. 2: the voxel size (metres) and the simulator's version (GRID) recorded.
+ */
+export const SAVE_VERSION = 2;
+
 /** A save: what a dig is made from. */
 export function save(st) {
-  return { v: 1, game: st.game, site: st.site, place: st.place, seed: st.seed, preset: st.preset, toggles: st.toggles, size: st.size, shared: st.shared, meta: st.meta, players: st.players.slice(0, st.shared ? 0 : undefined).map((p) => ({ name: p.name, color: p.color, peer: p.peer })), cmds: st.cmds };
+  return { v: SAVE_VERSION, game: st.game, site: st.site, place: st.place, seed: st.seed, voxel: st.voxel, grid: st.grid ?? GRID, preset: st.preset, toggles: st.toggles, size: st.size, shared: st.shared, meta: st.meta, players: st.players.slice(0, st.shared ? 0 : undefined).map((p) => ({ name: p.name, color: p.color, peer: p.peer })), cmds: st.cmds };
 }
 
-/** A dig made again from a save, every command replayed. */
+/**
+ * Whether a save (or a shared room's dig) can be replayed here: null, or why not. A save keeps
+ * its voxel size and loads on its own grid; a save made by another version of the formation
+ * simulator (the first grid's, version 1, among them) would replay its commands on another site,
+ * so it is refused, with the reason ('old-grid'), rather than misread.
+ */
+export function canLoad(G, s) {
+  if (!s || typeof s !== 'object') return 'bad-save';
+  if (s.game && s.game !== G.game.id) return 'other-game';
+  if ((s.v ?? 1) < 2 || s.voxel === undefined || (s.grid ?? 1) !== GRID) return 'old-grid';
+  if ((s.v ?? 1) > SAVE_VERSION) return 'newer';
+  if (!(Number(s.voxel) > 0)) return 'bad-save';
+  return null;
+}
+
+export class SaveError extends Error {
+  constructor(code, s) {
+    super(code === 'old-grid' ? `this dig was made on an older grid (${s?.voxel ?? 0.25} m voxels, simulator ${s?.grid ?? 1}); it cannot be replayed on this one (simulator ${GRID})` : `cannot load this save: ${code}`);
+    this.code = code;
+  }
+}
+
+/** A dig made again from a save, every command replayed (on the save's own grid). */
 export function load(G, s) {
-  const st = createDig(G, { site: s.site, place: s.place, seed: s.seed, preset: s.preset, toggles: s.toggles, size: s.size, shared: s.shared, meta: s.meta, players: s.shared ? [] : s.players });
+  const why = canLoad(G, s);
+  if (why) throw new SaveError(why, s);
+  const st = createDig(G, { site: s.site, place: s.place, seed: s.seed, voxel: s.voxel, preset: s.preset, toggles: s.toggles, size: s.size, shared: s.shared, meta: s.meta, players: s.shared ? [] : s.players });
   st.toggles = { ...s.toggles };
   if (s.shared) st.players = [];
   for (const { by, c } of s.cmds) {

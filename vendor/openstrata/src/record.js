@@ -42,7 +42,7 @@ export function record(G, st, opts = {}) {
 
   // Where each US's soil is, and its height.
   const ext = new Map();
-  for (let i = 0; i < rt.attr.length; i++) {
+  for (const i of rt.dugList) {
     const n = rt.attr[i];
     if (!n) continue;
     const z = Math.floor(i / (S.nx * S.ny));

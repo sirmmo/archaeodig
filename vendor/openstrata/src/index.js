@@ -9,8 +9,8 @@
 //   engine.act(st, { t: 'dig', tool: 'trowel', x: 20, y: 20, z: 14 });
 //   engine.score(st);  engine.paperMarkdown(st);  engine.fingerprint(st);
 //   const again = engine.load(engine.save(st));             // the same dig, replayed
-import { createDig, act, runtime, save, load, digFingerprint, resolveToggles, slots, exposed, solidAt, coords, trueUnitOf } from './engine.js';
-import { generateSite } from './formation.js';
+import { createDig, act, runtime, save, load, canLoad, digFingerprint, resolveToggles, slots, exposed, solidAt, coords, trueUnitOf, footprint, SAVE_VERSION } from './engine.js';
+import { generateSite, GRID } from './formation.js';
 import { score, authorOrder, sheetQuality, truthGraph } from './score.js';
 import { record, WORDS } from './record.js';
 import { paper, paperMarkdown, paperHtml } from './report.js';
@@ -36,6 +36,11 @@ export function createEngine(G) {
     generate: (site, seed, opts) => generateSite(G, site, seed, opts),
     save,
     load: (s) => load(G, s),
+    /** Null when a save (or a shared room's dig) replays here, or why not ('old-grid', ...). */
+    canLoad: (s) => canLoad(G, s),
+    grid: GRID, saveVersion: SAVE_VERSION,
+    /** A tool's footprint in voxels on a dig's grid: [east, north, down]. */
+    footprint: (st, tool) => footprint(G.tools[tool], runtime(G, st).S.voxel),
     fingerprint: (st) => digFingerprint(G, st),
     slots: (st) => slots(runtime(G, st).S),
     exposed: (st, x, y, z) => exposed(runtime(G, st), x, y, z),
@@ -81,4 +86,4 @@ export function createEngine(G) {
   };
 }
 
-export { createDig, act, save, load, digFingerprint, generateSite, score, record, paper };
+export { createDig, act, save, load, canLoad, digFingerprint, generateSite, score, record, paper, GRID };
