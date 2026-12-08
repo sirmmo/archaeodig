@@ -133,6 +133,27 @@ reads like a soil colour chart's but copies none. The method: Harris, E. C. (197
 *Principles of Archaeological Stratigraphy* (http://harrismatrix.com/download/); Carandini, A.,
 *Storie dalla terra* (1981 and later editions).
 
+## Ground sensors, machines, missions (`fieldwork.toml`, `missions.toml`)
+
+The physical properties are OpenStrata's defaults by texture, material and interpretation
+(`src/geophysics.js`), orders of magnitude after Gaffney and Gater (2003), Clark (1990) and Conyers
+(2013), not measurements: magnetic susceptibility in 10⁻⁵ SI (natural silts and clays 25-30, the
+ploughsoil enhanced to 55, pit and ditch fills 70-100, ash 220; fired things, hearths 7,000 and kilns
+15,000, as an effective value that includes their thermoremanence), resistivity in ohm metres (wet
+organic fills 16-25, clays 25-35, silts 60, sands 600, rubble 900-1,100, masonry 2,500-3,000) and
+relative permittivity (sand 5, silt 14, clay 20, wet fills 25-30, stone 7). A soil may set its own
+(`magnetic`, `resistivity`, `permittivity`, `density` in `soils.toml`), and a script statement too.
+The instruments' rates are plausible: a gradiometer walked on 1 m lines covers a hectare in a long
+day; a twin-probe frame reads a point every few seconds; a radar cart is slow. The machines are a
+1.5 t mini-digger (0.75 m toothless bucket, 3.4 m reach) and a 13 t crawler excavator (1.5 m bucket,
+6.5 m reach), spits of 10 cm. Deposits from 1800 on are overburden with the ploughsoil; a deposit
+with no finds laid by water, wind or slope is sterile; what lies under them is archaeology (or the
+natural).
+
+The missions are made up. The universities are named neutrally and are not affiliated; the other
+institutions are descriptive, the programmes generic (see the README). Their research questions
+follow the sites' own histories (the phases of each script), not any real project.
+
 ## Other data
 
 - Taxa: GBIF species identifiers (bones and seeds), https://www.gbif.org

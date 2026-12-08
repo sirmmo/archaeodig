@@ -217,6 +217,7 @@ async function enterDig(st) {
   app.tool = st.toggles.recording ? 'trowel' : 'shovel';
   if (!funded(app.tool)) app.tool = HAND.find(funded) || app.tool;
   fw.show = null; fw.line = null; fw.a = null; fw.running = false; fw.banter = [];
+  $('#toast').hidden = true;
   syncAll();
   showScreen('dig');
   app.view.resize();

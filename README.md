@@ -69,6 +69,72 @@ pale outline. The option *Sepolture* leaves them out of the sites entirely. (Why
 burials are part of most sites' stories, and recording them with care is part of the job; why the
 option: not everyone wants them in a game, and that is fine.)
 
+## Ground sensors
+
+Before (and while) digging, the ground can be surveyed, as archaeologists do (Gaffney and Gater
+2003; Historic England's guidance). Each layer has physical properties (from its soil, or set in
+`game/soils.toml`): magnetic susceptibility, resistivity, permittivity. The instruments read them
+from the voxels themselves:
+
+- **Magnetometry** (a fluxgate gradiometer walked along lines): burnt features, hearths and kilns
+  stand out, pit and ditch fills a little, iron as dipoles. The data come with noise, striping and
+  the heading error between traverses walked up and down; destripe, clip, interpolate.
+- **Earth resistance** (a twin-probe frame): walls and stone read high, ditches and damp fills low;
+  it reads the top 0.75 m or so.
+- **Ground-penetrating radar**: depth slices and radargrams (hyperbolas from stones and metal);
+  depths depend on the velocity you assume (calibrate it).
+- **The metal detector**, used under archaeological control: it flags metal near the surface, to be
+  excavated and recorded in context; never treasure hunting. It also sweeps the spoil heap.
+- **The auger and the core**: the sequence in a column (colours, textures, inclusions) without a
+  trench; a thin hole that goes in the record.
+
+The map lies on the ground (opacity at will) and in the **Prospezioni** panel. With the flag you
+mark what an anomaly might be (pit? wall? hearth?); digging confirms or refutes it, and the score
+rewards right interpretations and well-placed trenches (features hit for each square metre opened).
+Surveys take time. In **Light** a *scan* draws a heat map; in **Recording** the instruments come
+with automatic processing; in **Stratigraphy** you choose the instrument, the line spacing and the
+processing. Exports: each map as PNG with its world file and CSV, the anomalies as GeoJSON, placed
+at the site's real location.
+
+## Machines
+
+A tracked **mini-digger** (1.5 t) and a **crawler excavator** (13 t), each with a toothless ditching
+bucket: what archaeologists use to strip the ploughsoil and the modern overburden, spit by spit
+(10 cm, a voxel), under an archaeologist's eye, and to cut evaluation trenches. Tap the start and the
+end of a strip; one spit, or *to the horizon* with the **assist**, whose confidence comes from the
+surveys and the cores over the strip. You decide when to stop: at the first archaeological horizon.
+Too shallow leaves topsoil to dig by hand; **too deep truncates features and destroys finds and
+contexts: machining too deep is the classic sin**, and the score (the whole season's, not only its
+part) and the report say so. The spoil goes to a heap (off the site; dumped on the site it buries
+ground nobody can dig); the tracks keep off open trenches and baulks, and an edge they come too
+close to collapses. Nobody stands within the arm's swing. The operator may chat (an option).
+
+## Missions and a career
+
+Institutions offer **missions**: a site, a research question, a season of so many days, a grant.
+The grant's **tier** decides the toolkit: a small grant (or crowdfunding) pays for hand tools, the
+sieve and the auger; a medium one for the total station, magnetometry, earth resistance, a
+mini-digger for a few days, some radiocarbon dates and specialists; a large (ERC-like) one for the
+radar, the excavator, many samples and analyses (pottery, zooarchaeology, palaeobotany,
+anthropology) and a bigger team (more done in a day; more seats online). Rescue archaeology for a
+town council comes with machines and a deadline, a developer pressing. The objectives are judged
+against the truth and your record (partial success counts); the funder judges the report by them,
+your documentation and what the institution values; the verdict builds your reputation with it,
+which opens bigger grants and the permits for prestigious sites (Göbekli Tepe, Saqqara). The
+career screen keeps the missions on offer and your CV of publications. Tiers, institutions,
+programmes and missions are data, in `game/missions.toml`.
+
+**Not affiliated.** The University of Bologna, Sapienza University of Rome, the University of
+Chicago and Stanford University are real places of learning, named neutrally as the game's
+fiction: none of them runs, funds or endorses ArchaeoDig, and no mission describes a real project
+of theirs. The other institutions have descriptive names (a German archaeological institute, a
+French mission, a university in Şanlıurfa, a town council, a volunteers' association), and the
+funding programmes are made up (PRIN-like, ERC-like, a private foundation, crowdfunding).
+
+Missions and funding limits are options like the rest (missions off: a free dig; limits off: a
+sandbox); in Light a mission is optional, in Recording its objectives are simple, in Stratigraphy
+they are scored in full.
+
 ## Together
 
 **Scavo condiviso**: one opens a dig (the site and mode chosen on the setup screen, on a bigger
@@ -77,6 +143,11 @@ the server); the matrix, the register and the diary are everyone's. At the end o
 report is written, and its **author order follows documentation**: sheets, right relations, dated
 phases, finds recorded in place, clean digging. The fastest digger with no notes is thanked in the
 acknowledgements; whoever neither dug nor wrote is *et al.*
+
+A machine is one operator's at a time: the controls are claimed through the server (first come,
+first served) and handed back; its strokes travel like hand strokes, in the room's order. Nobody
+digs within its arm's swing. A mission chosen by whoever opens the room applies to everyone (its
+toolkit, its season), and the report thanks its funder.
 
 It runs on the Lilienstern realtime server (`wss://lilienstern.fantasymaps.org/rt`); every command
 is applied in the room's order in every browser, and their fingerprints are compared.
@@ -87,7 +158,9 @@ From the **Esporta** panel: the Harris matrix as CSV (a relation table in Italia
 GraphML and `.lst` (ArchEd, BASP Harris, Stratify); a [Strata](https://github.com/openhistorymap/strata)
 bundle (`.strata.json`, to open in [its viewer](https://www.openhistorymap.org/strata/), which shows
 where your matrix contradicts itself: a fine check) and its source folder; the find register as CSV;
-plans as GeoJSON and SVG; sections as SVG; the report as Markdown or HTML; your finds as a collection
+plans as GeoJSON and SVG; sections as SVG; the survey maps as PNG with world files, their readings
+as CSV, the interpreted anomalies and the machine's stripping as GeoJSON; the report as Markdown or
+HTML (with sections on the survey and the machining); your finds as a collection
 for [Wunderkammer](https://ingmmo.com/wunderkammer/) (Importa un registro dei reperti); and, at the
 end, the truth.
 
@@ -111,8 +184,8 @@ python3 tools/build-atlas.py               # the block textures' atlas (Pillow)
 
 | | |
 |---|---|
-| `index.html`, `style.css`, `js/` | the page: `main.js` (setup, the dig, the HUD), `panels.js` (sheets, register, matrix, phases, drawings, diary, team, exports), `paper.js` (the report, the truth), `osmui.js` (OpenStreetMap), `net.js` (shared digs), `sound.js`, `achievements.js`, `install.js`, `wavedash.js` |
-| `game/` | the game folder: `game.toml`, `soils.toml`, `finds.toml`, `params.toml`, `formation.gbx`, `sites/*.sfp`, `i18n/`, `osm/suggested.json` |
+| `index.html`, `style.css`, `js/` | the page: `main.js` (setup, the dig, the HUD), `panels.js` (sheets, register, matrix, phases, drawings, diary, team, exports), `fieldwork.js` (the survey, the auger, the detector, the marks, the machines), `career.js` (missions, briefings, the verdict, the CV), `paper.js` (the report, the truth), `osmui.js` (OpenStreetMap), `net.js` (shared digs), `sound.js`, `achievements.js`, `install.js`, `wavedash.js` |
+| `game/` | the game folder: `game.toml`, `soils.toml`, `finds.toml`, `fieldwork.toml` (instruments, machines), `missions.toml` (tiers, institutions, programmes, missions), `params.toml`, `formation.gbx`, `sites/*.sfp`, `i18n/`, `osm/suggested.json` |
 | `textures/` | the block textures' atlas |
 | `store/` | store art and the listing (not in the builds) |
 
