@@ -12,7 +12,7 @@ site roman
     phase empire from=-30 to=250
     building size=16..20,10..12 wall=stone-wall width=2 height=3 foundation=2 floor=mortar-floor door=3 unit=house
     building size=8..10,7..8 wall=stone-wall width=2 height=2 foundation=2 floor=beaten-floor door=2 unit=workshop where=outside
-    pits n=1 kind=well r=1.6 depth=18 lining=stone-wall fill=well-fill finds=roman:0.05 where=outside
+    pits n=1 kind=well r=2.2 depth=18 lining=stone-wall fill=well-fill finds=roman:0.05 where=outside
     occupation soil=villa-occupation steps=10 scale=0.9 max=2 finds=roman:0.035
     phase late from=250 to=450
     layer soil=tile-collapse thick=1 area=inside finds=roman:0.02

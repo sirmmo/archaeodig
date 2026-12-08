@@ -8,12 +8,13 @@ units = ["house", "hearth", "midden", "workshop", "street", "enclosure", "tomb",
 [game]
 id = "archaeodig"
 name = "ArchaeoDig"
-voxel = 0.25
+voxel = $voxel      # the voxel's edge, in metres (params.toml)
+unit = 0.25         # the unit of the sites' scripts (sizes, radii, depths, thicknesses), in metres
 language = "it"
 languages = ["it", "en"]
 
 [formation]
-places = 4          # GlassBox's grid: one place every 4 voxels (1 m)
+places = 4          # GlassBox's grid: one place every 4 units (1 m)
 residual = $residual
 intrusive = $intrusive
 oldwood = $oldwood
@@ -36,38 +37,41 @@ id = "Ash"
 decay = 0.1
 diffuse = 0.05
 
-# --- Tools: a box of voxels (east, north, down), whether it follows the unit clicked, how likely
-# --- each size of find is seen, how likely a fragile one breaks, and minutes per stroke.
+# --- Tools: what a stroke takes, in metres (east, north, down; made voxels on the dig's grid),
+# --- whether it follows the unit clicked, how likely each size of find is seen, how likely a
+# --- fragile one breaks, and minutes per stroke. The mattock and the shovel move as much soil a
+# --- stroke on any grid; the trowel and the brush scrape a voxel deep, finer on a finer grid.
 [[tool]]
 id = "mattock"
-box = [3, 3, 1]
+size = [0.75, 0.75, 0.25]
 notice = { large = 0.25, small = 0.05, tiny = 0.0 }
 damage = 0.35
 minutes = 1
 [[tool]]
 id = "shovel"
-box = [2, 2, 1]
+size = [0.5, 0.5, 0.25]
 notice = { large = 0.5, small = 0.15, tiny = 0.0 }
 damage = 0.12
 minutes = 1
 [[tool]]
 id = "trowel"
-box = [3, 3, 1]
+size = [0.75, 0.75, $voxel]
 follows = true
 notice = { large = 0.95, small = 0.55, tiny = 0.05 }
 damage = 0.0
-minutes = 3
+minutes = 2
 [[tool]]
 id = "brush"
-box = [1, 1, 1]
+size = [0.25, 0.25, $voxel]
 follows = true
 notice = { large = 1.0, small = 0.9, tiny = 0.3 }
 damage = 0.0
-minutes = 4
+minutes = 3
 [[tool]]
 id = "sieve"
 sieve = true
-box = [1, 1, 1]
+size = [0.25, 0.25, 0.25]
+load = 0.3          # cubic metres of soil a sieving takes `minutes` for
 notice = { large = 1.0, small = 0.9, tiny = 0.55 }
 minutes = 5
 toggle = "sieve"

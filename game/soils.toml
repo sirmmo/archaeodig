@@ -387,7 +387,7 @@ name = { it = "Pilastro monolitico calcareo", en = "Limestone monolith" }
 colour = "GI 9/1"
 texture = "masonry"
 compaction = "hard"
-material = "stone"
+material = "clay"           # a monolith: drawn smooth, not in courses
 interp = "pillar"
 [[soil]]
 id = "mudbrick"

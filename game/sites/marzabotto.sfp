@@ -14,7 +14,7 @@ site marzabotto
     use rubbish-pit
 
     phase city from=-500 to=-375
-    town block=18,14 street=4 wall=pebble-foundation height=2 foundation=1 floor=beaten-floor width=2 unit=house well=yes well_chance=0.6 well_lining=pebble-foundation well_fill=well-fill finds=etruscan-domestic:0.05
+    town block=18,14 street=4 wall=pebble-foundation height=2 foundation=1 floor=beaten-floor width=2 unit=house well=yes well_r=2 well_chance=0.6 well_lining=pebble-foundation well_fill=well-fill finds=etruscan-domestic:0.05
     hearth n=2 r=1.6
     occupation soil=occupation steps=12 scale=1.0 max=2 finds=etruscan-domestic:0.035
     pits n=1 r=2..3 depth=3 fill=pit-fill-ashy,pit-fill kind=pit finds=etruscan-domestic:0.07 where=outside

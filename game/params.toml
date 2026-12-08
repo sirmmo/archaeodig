@@ -1,4 +1,5 @@
 # ArchaeoDig's numbers, used as $name in game.toml and the scripts.
+voxel = 0.125             # the voxel's edge in metres (the sites keep their size in metres: 0.25 was the first grid)
 residual = 0.15           # share of a deposit's finds that are older material, redeposited
 intrusive = 0.012         # share of finds moved down by roots and burrows (with intrusions on)
 oldwood = 140             # years charcoal may be older than its deposit (radiocarbon's old-wood effect)

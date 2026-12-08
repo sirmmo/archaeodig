@@ -24,7 +24,7 @@ site bologna
     use brick-house
     postholes grid=7,99 area=south r=1.6 depth=4 pipe=brick-wall packing=backfill interp=portico-footing
     pits n=1 kind=cesspit r=2 depth=7 lining=brick-wall fill=cesspit-fill,cesspit-fill finds=medieval-domestic:0.12 where=outside
-    pits n=1 kind=well r=1.6 depth=20 lining=brick-wall fill=well-fill finds=late-medieval:0.05 where=outside
+    pits n=1 kind=well r=2.2 depth=20 lining=brick-wall fill=well-fill finds=late-medieval:0.05 where=outside
     occupation soil=dark-earth steps=10 scale=0.8 max=2 finds=medieval-domestic:0.03
 
     phase late from=1400 to=1550

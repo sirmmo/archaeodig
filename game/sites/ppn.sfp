@@ -8,7 +8,7 @@ site ppn
     natural soil=limestone-bedrock thick=6 noise=1
 
     phase ppna from=-9500 to=-8800
-    enclosure r=10 width=2 height=11 pillars=8 wall=limestone-wall pillar=limestone-pillar floor=terrazzo-floor
+    enclosure r=13 width=2 height=9 pillars=8 pillar_height=10 central_height=12 wall=limestone-wall pillar=limestone-pillar floor=terrazzo-floor
     layer soil=slope-debris thick=1 area=ring finds=ppn:0.03
     layer soil=slope-debris thick=3 mode=level area=centre finds=ppn:0.05
     layer soil=enclosure-fill thick=3 mode=level area=centre finds=ppn:0.06
