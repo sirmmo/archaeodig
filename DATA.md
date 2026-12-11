@@ -113,6 +113,63 @@ A Roman villa, a medieval village, a prehistoric settlement: the kinds of deposi
 in typical sequences, for OpenStreetMap's sites that fit no other profile. Sites of chance draw
 their phases at random from the same pieces.
 
+## OpenDorf's harbour, fen and wreck (`sites/opendorf.sfp`)
+
+The ruins on the tiles of an [OpenDorf](https://ingmmo.com/opendorf/) realm: a villa, a village and
+a settlement are the generic profiles above; these three are kinds of place of their own, generic
+and imaginary like the realm (never any real site's stratigraphy). Dates *approx.* throughout.
+
+**A harbour.** A Roman quay front (c. 30 BC – AD 250): a mole of rubble along the waterfront, a
+jetty on timber piles that survive in the wet (`waterlogged-wood`), the dark harbour silts of the
+basin with what fell or was thrown in (amphorae, sigillata, net weights of fired clay, bronze fish
+hooks, oyster shells, a lamp); the basin silting up when trade left; a medieval landing place
+(c. 1100–1450) with oyster-shell middens, Rhenish stoneware (Siegburg, approx. 1300–1550), plain
+wares; the made ground of a later reclamation; the ploughsoil.
+
+- Blackman, D. J. (1982). Ancient harbours in the Mediterranean, parts 1 and 2. *International Journal of Nautical Archaeology* 11: 79–104, 185–211.
+- Milne, G. (1985). *The Port of Roman London*. London: Batsford.
+- Peacock, D. P. S., Williams, D. F. (1986). *Amphorae and the Roman Economy: an introductory guide*. London: Longman.
+- Gaimster, D. (1997). *German Stoneware 1200–1900: Archaeology and Cultural History*. London: British Museum Press.
+
+**A fen.** Peat growing over the old dry ground (from c. 3000 BC); in the Late Bronze Age (c. 1300–900
+BC) rows of posts across the wetland and a causeway of brushwood and split timber along them, with
+things dropped or deposited in the water beside it: bronzes (pins, a sickle, a leaf-shaped sword,
+approx. 1200–800 BC; a socketed axe, approx. 1000–600 BC), a wooden bowl, stake tips with axe marks,
+hazelnut shells, all kept by the waterlogging; the peat closing over it; a brackish flood's clay
+(the *fen clay*); a drainage dyke (from the 17th century) and the peat shrinking once drained; the
+ploughsoil. In the manner of Flag Fen and the Sweet Track, not either of them.
+
+- Pryor, F. (2001). *The Flag Fen Basin: Archaeology and Environment of a Fenland Landscape*. Swindon: English Heritage.
+- Coles, J. M., Hibbert, F. A., Orme, B. J. (1973). Prehistoric roads and tracks in Somerset: 3. The Sweet Track. *Proceedings of the Prehistoric Society* 39: 256–293.
+- Waller, M. (1994). *The Fenland Project, Number 9: Flandrian Environmental Change in Fenland*. East Anglian Archaeology 70.
+
+**A wreck on the shore.** ArchaeoDig digs on land, so the wreck lies in the foreshore's sand and is
+dug at low tide, as wrecks on beaches and in estuaries are: **not an underwater excavation** (the
+site's card says so). A flat-bottomed sailing barge in the Romano-Celtic tradition (oak planks,
+iron nails driven through and clenched over), stranded in the late first century AD (c. AD 60–120)
+with a cargo of Baetican olive-oil amphorae (Dressel 20, approx. AD 30–260) with their stoppers and
+a few barrels (staves; wooden barrels in the north-western provinces from the first century BC); the
+crew's things (a coin, sigillata, a lamp, a bone gaming counter). Its hull is drawn with straight
+sides and square ends, as the engine draws a building: such barges, flat-bottomed with near-vertical
+sides, nearly were, though their ends were not square. Then the upper hull broken up and scattered,
+the sand over it, salvagers after its timbers and cargo (robber trenches, pits into the hold),
+storms scouring the beach, the stakes of a medieval fish weir across it, a storm beach of shingle,
+and the sand of today's beach (no ploughsoil).
+
+- Marsden, P. (1994). *Ships of the Port of London: First to Eleventh Centuries AD*. English Heritage Archaeological Report 3. London: English Heritage. (Blackfriars ship 1.)
+- McGrail, S. (2001). *Boats of the World: From the Stone Age to Medieval Times*. Oxford: Oxford University Press.
+- Marlière, É. (2002). *L'outre et le tonneau dans l'Occident romain*. Montagnac: Monique Mergoil.
+- Peacock and Williams (1986), above: Dressel 20 is their class 25.
+- Foreshore and intertidal archaeology: CITiZAN, the Coastal and Intertidal Zone Archaeological Network, https://www.citizan.org.uk/
+
+The new soils (`game/soils.toml`): beach sand, storm-beach shingle, peat, fen clay, harbour silt,
+an oyster-shell midden, ballast stones, the amphora cargo, sand with wreck debris, waterlogged
+timber (a pile or post surviving), brushwood, oak hull planking; two new inclusions, shell and wood.
+Their physical properties are OpenStrata's defaults by texture and material (peat and harbour silt
+wet and organic: low resistivity). The new finds (`game/finds.toml`) and their dates are given above;
+oysters (*Ostrea edulis*, GBIF 2286060) and hazelnuts (*Corylus avellana*, GBIF 2875979) are
+identified by GBIF like the other taxa.
+
 ## OpenStreetMap
 
 Sites are found with the Overpass API, one query at a time, cached in the browser, with a backoff

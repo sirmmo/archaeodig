@@ -30,6 +30,12 @@ typical of its kind of place, and that stratigraphy is invented:
   settlements), never its real stratigraphy. The game says so on the site's card, in the dig and in
   the report, and links to its Wikipedia and Wikidata pages.
 - **Sites of chance**: every seed another history.
+- **The ruins of an [OpenDorf](https://ingmmo.com/opendorf/) realm** (see below): a villa, a village,
+  a settlement, and three kinds of place of their own, a **harbour** (a Roman mole and a jetty on
+  piles, the basin's silts, a medieval landing with oyster middens), a **fen** (peat, a Late Bronze
+  Age post alignment and brushwood causeway, bronzes and worked wood kept by the wet) and a **wreck
+  on the shore**, dug at low tide (not an underwater excavation): a flat-bottomed barge of the
+  Romano-Celtic tradition stranded with its cargo of olive-oil amphorae. Imaginary, like the realm.
 
 What is real: the method (Harris's laws and matrix, the Italian *scheda US*, *terminus post quem*
 and *ante quem*), the kinds of deposits and structures, and the finds' types and their date ranges,
@@ -152,6 +158,43 @@ toolkit, its season), and the report thanks its funder.
 It runs on the Lilienstern realtime server (`wss://lilienstern.fantasymaps.org/rt`); every command
 is applied in the room's order in every browser, and their fingerprints are compared.
 
+## From OpenDorf
+
+[OpenDorf](https://ingmmo.com/opendorf/), the game of a realm's hex tiles by the same author, links
+a tile's ruins here:
+
+```
+https://ingmmo.com/archaeodig/?from=opendorf&site=<kind>&seed=<dig seed>&name=<site name>&realm=<realm seed>&realmName=<realm name>&back=<url back to the realm>
+```
+
+- `site`: `villa` (the generic Roman villa), `village` (the medieval village), `settlement` (the
+  prehistoric settlement), `harbour`, `fen`, `wreck` (`game/sites/opendorf.sfp`); anything else is a
+  villa. The map from kind to site is `SITE_OF` in `js/opendorf.js`, the only place it is decided.
+- `seed` (e.g. `myrealm-3--2`, the realm's seed and the tile): the same seed, the same site. Without
+  one the link is ignored and the title page shows as usual.
+- `name`, `realmName`: plain text, at most 60 characters, shown escaped. `back`: only an http(s)
+  URL is taken, else ignored.
+
+The dig starts at once, in **Light**, or is resumed when the save is that same dig (the same site
+and seed, from OpenDorf). It is marked as OpenStreetMap's are (`meta.kind = 'opendorf'`, with the
+realm, its name and the way back): the site's card and the report say it is an imaginary
+reconstruction. A **Back to your realm** link (*Torna al tuo regno*) sits in the HUD and on the
+report when `back` was given.
+
+Its finds go on to **Wunderkammer**, which is served on the same origin: a few seconds after the
+finds change, the dig's register, exactly the collection *Esporta → Wunderkammer* makes (drawings
+included, human remains never), is kept in localStorage under `opendorf.finds`:
+
+```
+{ "v": 1, "realms": { "<realm seed>": { "name": "<realm name>", "back": "<url>", "updated": "<ISO>",
+    "digs": { "<dig seed>": { "site": "<kind>", "name": "<site name>", "updated": "<ISO>", "collection": { ... } } } } } }
+```
+
+At most 12 digs a realm, 8 realms and about 1.5 million characters in all (the three games share
+the origin's storage, and ArchaeoDig's own save comes first), the oldest dropped; when the browser's
+storage is full the oldest dig goes and it tries once more. Shared digs never write it. Wunderkammer, opened from the
+realm's Academy, offers them to the player's museum.
+
 ## Exports
 
 From the **Esporta** panel: the Harris matrix as CSV (a relation table in Italian or English),
@@ -184,7 +227,7 @@ python3 tools/build-atlas.py               # the block textures' atlas (Pillow)
 
 | | |
 |---|---|
-| `index.html`, `style.css`, `js/` | the page: `main.js` (setup, the dig, the HUD), `panels.js` (sheets, register, matrix, phases, drawings, diary, team, exports), `fieldwork.js` (the survey, the auger, the detector, the marks, the machines), `career.js` (missions, briefings, the verdict, the CV), `paper.js` (the report, the truth), `osmui.js` (OpenStreetMap), `net.js` (shared digs), `sound.js`, `achievements.js`, `install.js`, `wavedash.js` |
+| `index.html`, `style.css`, `js/` | the page: `main.js` (setup, the dig, the HUD; OpenDorf's links and the hand-off), `opendorf.js` (OpenDorf's links, kinds of site, the hand-off store: no page, tested in Node), `panels.js` (sheets, register, matrix, phases, drawings, diary, team, exports), `fieldwork.js` (the survey, the auger, the detector, the marks, the machines), `career.js` (missions, briefings, the verdict, the CV), `paper.js` (the report, the truth), `osmui.js` (OpenStreetMap), `net.js` (shared digs), `sound.js`, `achievements.js`, `install.js`, `wavedash.js` |
 | `game/` | the game folder: `game.toml`, `soils.toml`, `finds.toml`, `fieldwork.toml` (instruments, machines), `missions.toml` (tiers, institutions, programmes, missions), `params.toml`, `formation.gbx`, `sites/*.sfp`, `i18n/`, `osm/suggested.json` |
 | `textures/` | the block textures' atlas |
 | `store/` | store art and the listing (not in the builds) |
@@ -198,6 +241,7 @@ python3 tools/build-atlas.py               # the block textures' atlas (Pillow)
 - [openachievements](https://github.com/sirmmo/openachievements), MIT (`vendor/openachievements/`).
 - Typefaces: Newsreader (Production Type), Courier Prime (Alan Dague-Greene), Barlow Condensed
   (The Barlow Project Authors), SIL Open Font License 1.1 (`fonts/`).
+- [OpenDorf](https://ingmmo.com/opendorf/) and [Wunderkammer](https://ingmmo.com/wunderkammer/), sibling games by the same author.
 - Map data: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL 1.0
   (sites found in the game, and `game/osm/suggested.json`); world maps: [Natural Earth](https://www.naturalearthdata.com/), public domain.
 - Taxa: [GBIF](https://www.gbif.org) identifiers for bones and seeds.
