@@ -687,6 +687,172 @@ model = "coin"
 color = "#6d5f36"
 wk = { type = "coin", culture = "egyptian", place = "north-africa", subject = "power", material = "bronze" }
 
+# --- OpenDorf's sites: a harbour, a fen, a wreck on the shore (sites/opendorf.sfp) -------------------
+[[find]]
+id = "oyster-shell"
+category = "shell"
+name = { it = "Guscio d'ostrica", en = "Oyster shell" }
+from = -9000
+to = 2000
+size = "large"
+model = "shell"
+color = "#d9d3c4"
+taxon = "Ostrea edulis"
+gbif = "https://www.gbif.org/species/2286060"
+[[find]]
+id = "hazelnut"
+category = "seed"
+name = { it = "Gusci di nocciola", en = "Hazelnut shells" }
+from = -10000
+to = 2000
+size = "tiny"
+model = "seed"
+color = "#6b4426"
+taxon = "Corylus avellana"
+gbif = "https://www.gbif.org/species/2875979"
+[[find]]
+id = "net-weight"
+category = "pottery"
+name = { it = "Peso da rete in terracotta", en = "Clay net weight" }
+from = -800
+to = 600
+size = "small"
+material = "clay"
+model = "bead"
+color = "#9c6b4a"
+wk = { type = "ceramic", culture = "roman", place = "southern-europe", subject = "everyday", material = "clay" }
+[[find]]
+id = "bronze-fishhook"
+category = "metal"
+name = { it = "Amo da pesca in bronzo", en = "Bronze fish hook" }
+from = -800
+to = 600
+size = "small"
+material = "bronze"
+model = "pin"
+color = "#6f8f5a"
+wk = { type = "metalwork", culture = "roman", place = "southern-europe", subject = "everyday", material = "bronze" }
+[[find]]
+id = "oil-lamp"
+category = "pottery"
+name = { it = "Lucerna in terracotta", en = "Clay oil lamp" }
+from = -100
+to = 400
+size = "large"
+material = "clay"
+model = "vessel"
+color = "#c48a5a"
+wk = { type = "ceramic", culture = "roman", place = "southern-europe", subject = "everyday", material = "clay" }
+[[find]]
+id = "amphora-cargo"
+category = "pottery"
+name = { it = "Anfora olearia Dressel 20", en = "Dressel 20 olive-oil amphora" }
+from = 30
+to = 260
+size = "large"
+material = "clay"
+model = "vessel"
+color = "#c99b6d"
+wk = { type = "ceramic", culture = "roman", place = "southern-europe", subject = "everyday", material = "clay" }
+[[find]]
+id = "amphora-stopper"
+category = "pottery"
+name = { it = "Opercolo d'anfora (disco in terracotta)", en = "Amphora stopper (clay disc)" }
+from = -200
+to = 400
+size = "small"
+material = "clay"
+model = "coin"
+color = "#b87a52"
+wk = { type = "ceramic", culture = "roman", place = "southern-europe", subject = "everyday", material = "clay" }
+[[find]]
+id = "barrel-stave"
+category = "organic"
+name = { it = "Doga di botte in legno", en = "Wooden barrel stave" }
+from = -50
+to = 400
+size = "large"
+material = "wood"
+model = "tile"
+color = "#7a5530"
+wk = { type = "scientific", culture = "roman", place = "western-europe", subject = "everyday", material = "wood" }
+[[find]]
+id = "clenched-nail"
+category = "metal"
+name = { it = "Chiodo ribattuto del fasciame (ferro)", en = "Clenched hull nail (iron)" }
+from = -100
+to = 400
+size = "small"
+material = "iron"
+model = "pin"
+color = "#5e4b3e"
+wk = { type = "metalwork", culture = "roman", place = "western-europe", subject = "everyday", material = "iron" }
+[[find]]
+id = "gaming-counter"
+category = "bone"
+name = { it = "Pedina da gioco in osso", en = "Bone gaming counter" }
+from = -100
+to = 400
+size = "small"
+model = "coin"
+color = "#e8dcc2"
+wk = { type = "sculpture", culture = "roman", place = "southern-europe", subject = "everyday", material = "ivory" }
+[[find]]
+id = "stoneware"
+category = "pottery"
+name = { it = "Gres renano (Siegburg)", en = "Rhenish stoneware (Siegburg)" }
+from = 1300
+to = 1550
+size = "large"
+material = "clay"
+model = "vessel"
+color = "#b9a58c"
+wk = { type = "ceramic", culture = "german", place = "central-europe", subject = "everyday", material = "clay" }
+[[find]]
+id = "bronze-sword"
+category = "metal"
+name = { it = "Spada in bronzo a lama foliata", en = "Bronze leaf-shaped sword" }
+from = -1200
+to = -800
+size = "large"
+material = "bronze"
+model = "blade"
+color = "#5f8556"
+wk = { type = "arms", culture = "british", place = "western-europe", subject = "power", material = "bronze" }
+[[find]]
+id = "socketed-axe"
+category = "metal"
+name = { it = "Ascia a cannone in bronzo", en = "Bronze socketed axe" }
+from = -1000
+to = -600
+size = "large"
+material = "bronze"
+model = "lump"
+color = "#637f52"
+wk = { type = "metalwork", culture = "british", place = "western-europe", subject = "everyday", material = "bronze" }
+[[find]]
+id = "wooden-bowl"
+category = "organic"
+name = { it = "Ciotola in legno", en = "Wooden bowl" }
+from = -4000
+to = 1500
+size = "large"
+material = "wood"
+model = "vessel"
+color = "#6b4a2b"
+wk = { type = "scientific", culture = "british", place = "western-europe", subject = "everyday", material = "wood" }
+[[find]]
+id = "worked-wood"
+category = "organic"
+name = { it = "Paletto appuntito a colpi d'ascia", en = "Stake tip with axe marks" }
+from = -6000
+to = 1500
+size = "large"
+material = "wood"
+model = "tile"
+color = "#5a3d22"
+wk = { type = "scientific", culture = "british", place = "western-europe", subject = "everyday", material = "wood" }
+
 # --- Find sets: what each kind of deposit tends to hold -----------------------------------------
 [[findset]]
 id = "modern"
@@ -721,3 +887,18 @@ items = { beer-jar = 4, marl-sherd = 4, faience-bead = 6, scarab = 3, shabti = 3
 [[findset]]
 id = "prehistoric"
 items = { impasto-sherd = 10, flint-debitage = 8, flint-blade = 2, spindle-whorl = 2, charcoal = 5, cattle-bone = 4, sheep-bone = 4, pig-bone = 3, emmer = 2, barley = 2 }
+[[findset]]
+id = "harbour-roman"
+items = { amphora = 14, terra-sigillata = 5, imperial-coin = 2, roof-tile = 4, net-weight = 4, bronze-fishhook = 2, oil-lamp = 2, amphora-stopper = 2, oyster-shell = 8, cattle-bone = 3, pig-bone = 3, sheep-bone = 2, grape-pips = 2, charcoal = 3 }
+[[findset]]
+id = "harbour-medieval"
+items = { stoneware = 6, acroma-depurata = 6, invetriata = 4, pietra-ollare = 2, glass-beaker = 2, iron-nail = 4, oyster-shell = 10, cattle-bone = 4, sheep-bone = 3, pig-bone = 3, charcoal = 3 }
+[[findset]]
+id = "fen"
+items = { worked-wood = 10, hazelnut = 6, wooden-bowl = 2, bronze-pin = 3, bronze-sickle = 1, amber-bead = 1, bronze-sword = 2, socketed-axe = 2, charcoal = 3, cattle-bone = 3, sheep-bone = 3 }
+[[findset]]
+id = "wreck-cargo"
+items = { amphora-cargo = 20, amphora = 8, amphora-stopper = 4, barrel-stave = 4, clenched-nail = 3, oyster-shell = 2 }
+[[findset]]
+id = "wreck-personal"
+items = { imperial-coin = 3, terra-sigillata = 4, oil-lamp = 3, gaming-counter = 2, clenched-nail = 3, cattle-bone = 2, pig-bone = 2, grape-pips = 2, oyster-shell = 4 }

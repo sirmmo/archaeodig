@@ -37,6 +37,12 @@ colour = "BG 4/1"
 [[inclusion]]
 id = "straw"
 colour = "GI 7/4"
+[[inclusion]]
+id = "shell"
+colour = "GI 9/1"
+[[inclusion]]
+id = "wood"
+colour = "BR 3/4"
 
 # --- Natural deposits -------------------------------------------------------------------------
 [[soil]]
@@ -93,6 +99,42 @@ texture = "sand"
 compaction = "loose"
 material = "sand"
 interp = "aeolian"
+
+[[soil]]
+id = "beach-sand"
+name = { it = "Sabbia di spiaggia", en = "Beach sand" }
+colour = "GI 7/3"
+texture = "sand"
+compaction = "loose"
+material = "sand"
+inclusions = ["shell:0.04", "pebbles:0.02"]
+interp = "marine-sand"
+[[soil]]
+id = "shingle"
+name = { it = "Ciottoli di cordone litorale", en = "Storm-beach shingle" }
+colour = "NE 6/1"
+texture = "gravel"
+compaction = "loose"
+material = "gravel"
+inclusions = ["pebbles:0.4", "shell:0.03"]
+interp = "storm-beach"
+[[soil]]
+id = "peat"
+name = { it = "Torba", en = "Peat" }
+colour = "BR 2/2"
+texture = "organic"
+compaction = "medium"
+inclusions = ["organic:0.3", "wood:0.04"]
+interp = "peat"
+[[soil]]
+id = "fen-clay"
+name = { it = "Argilla di palude salmastra", en = "Fen clay" }
+colour = "VG 5/2"
+texture = "silty-clay"
+compaction = "compact"
+material = "clay"
+inclusions = ["shell:0.02", "organic:0.02"]
+interp = "flood"
 
 # --- Layers and fills -------------------------------------------------------------------------
 [[soil]]
@@ -348,6 +390,51 @@ compaction = "medium"
 inclusions = ["charcoal:0.04", "brick:0.03", "pottery:0.02"]
 interp = "occupation"
 
+[[soil]]
+id = "harbour-silt"
+name = { it = "Limo di fondale portuale", en = "Harbour silt" }
+colour = "VG 3/1"
+texture = "silty-clay"
+compaction = "loose"
+inclusions = ["organic:0.08", "shell:0.04", "wood:0.02", "pottery:0.01"]
+interp = "harbour-deposit"
+[[soil]]
+id = "shell-midden"
+name = { it = "Cumulo di gusci d'ostrica", en = "Oyster-shell midden" }
+colour = "GI 8/1"
+texture = "rubble"
+compaction = "loose"
+material = "rubble"
+inclusions = ["shell:0.45", "charcoal:0.03", "bone:0.02"]
+interp = "dump"
+[[soil]]
+id = "ballast"
+name = { it = "Zavorra di ciottoli", en = "Ballast stones" }
+colour = "NE 5/1"
+texture = "gravel"
+compaction = "loose"
+material = "gravel"
+inclusions = ["pebbles:0.5", "wood:0.02"]
+interp = "ballast"
+[[soil]]
+id = "cargo"
+name = { it = "Carico di anfore", en = "Amphora cargo" }
+colour = "RB 5/5"
+texture = "rubble"
+compaction = "loose"
+material = "brick"
+inclusions = ["pottery:0.35", "wood:0.03", "shell:0.02"]
+interp = "cargo"
+[[soil]]
+id = "wreck-debris"
+name = { it = "Sabbia con detriti del relitto", en = "Sand with wreck debris" }
+colour = "GB 5/2"
+texture = "sand"
+compaction = "loose"
+material = "sand"
+inclusions = ["wood:0.12", "pottery:0.05", "shell:0.03"]
+interp = "collapse"
+
 # --- Structures (USM) -------------------------------------------------------------------------
 [[soil]]
 id = "pebble-foundation"
@@ -405,3 +492,30 @@ texture = "organic"
 compaction = "medium"
 material = "wood"
 interp = "wall"
+[[soil]]
+id = "waterlogged-wood"
+name = { it = "Legno imbibito (palo conservato)", en = "Waterlogged timber (surviving post)" }
+colour = "BR 2/3"
+texture = "organic"
+compaction = "medium"
+material = "wood"
+inclusions = ["wood:0.6"]
+interp = "pile"
+[[soil]]
+id = "brushwood"
+name = { it = "Fascine e legname spaccato", en = "Brushwood and split timber" }
+colour = "BR 3/4"
+texture = "organic"
+compaction = "loose"
+material = "wood"
+inclusions = ["wood:0.5", "organic:0.1"]
+interp = "trackway"
+[[soil]]
+id = "hull-timber"
+name = { it = "Fasciame di quercia", en = "Oak hull planking" }
+colour = "BR 2/4"
+texture = "organic"
+compaction = "medium"
+material = "wood"
+inclusions = ["wood:0.8"]
+interp = "hull"

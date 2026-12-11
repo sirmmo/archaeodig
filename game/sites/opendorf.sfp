@@ -1,0 +1,99 @@
+# OpenDorf's sites (https://ingmmo.com/opendorf/): the ruins on a realm's tiles that a player of
+# OpenDorf comes to dig. A villa, a village and a settlement are the generic profiles (generic.sfp);
+# these are the three kinds of place OpenDorf has and they had not: a harbour, a fen and a wreck on
+# the shore. Imaginative, generic reconstructions of the kinds of deposit such places have, never any
+# real site's stratigraphy (see DATA.md). js/opendorf.js maps OpenDorf's kinds to these ids.
+
+# A harbour: a Roman quay front (a mole of rubble, a jetty on timber piles, the harbour basin's dark
+# silts with what fell or was thrown into the water), its silting after the trade left, a medieval
+# landing place with oyster middens, the made ground of a later reclamation, the ploughsoil.
+site opendorf-harbour
+    size 48 48 26
+    natural soil=clay-natural thick=4 noise=1
+    natural soil=beach-sand thick=3 noise=1
+
+    phase harbour from=-30 to=250
+    bank soil=rubble shape=line axis=x at=22 width=6 height=3 interp=mole finds=harbour-roman:0.004
+    postholes grid=6,8 area=south r=1.2 depth=5 pipe=waterlogged-wood packing=harbour-silt interp=pile
+    occupation soil=occupation steps=6 scale=0.7 max=1 area=north finds=harbour-roman:0.02
+    layer soil=harbour-silt area=south thick=2 finds=harbour-roman:0.03 interp=harbour-deposit
+    pits n=1 r=2..3 depth=3 fill=pit-fill-ashy,pit-fill kind=pit finds=harbour-roman:0.06 where=any
+
+    phase silting from=250 to=600
+    flood soil=harbour-silt thick=2 finds=harbour-roman:0.005 interp=harbour-deposit
+
+    phase landing from=1100 to=1450
+    dump soil=shell-midden n=2 r=3..4 height=2 finds=harbour-medieval:0.05 where=any
+    occupation soil=dark-earth steps=6 scale=0.6 max=1 area=north finds=harbour-medieval:0.02
+    use rubbish-pit
+
+    phase reclaimed from=1600 to=1850
+    layer soil=backfill thick=2 mode=level finds=harbour-medieval:0.004
+
+    phase modern from=1900 to=2020
+    topsoil soil=topsoil thick=1 finds=modern:0.004
+end
+
+# A fen: peat growing over the old dry ground, then in the Late Bronze Age rows of posts across the
+# wetland and a causeway of brushwood and split timber laid along them, with things dropped or
+# offered in the water beside it (bronzes, a wooden bowl) and the wood itself preserved by the wet;
+# the peat closing over it all, a brackish flood's clay, a drainage dyke, the peat shrinking once
+# drained, the ploughsoil. In the manner of Flag Fen and the Sweet Track, not either of them.
+site opendorf-fen
+    size 48 48 26
+    natural soil=gravel-natural thick=3 noise=1
+    natural soil=clay-natural thick=3 noise=1
+
+    phase fen from=-3000 to=-1400
+    flood soil=peat thick=3 finds=fen:0.004 interp=peat
+
+    phase platform from=-1300 to=-900
+    postholes grid=4,10 r=1 depth=6 pipe=waterlogged-wood packing=peat interp=post-alignment
+    bank soil=brushwood shape=line axis=x at=24 width=12 height=1 interp=trackway finds=fen:0.01
+    flood soil=peat thick=1 finds=fen:0.03 interp=peat
+
+    phase drowned from=-900 to=-200
+    flood soil=peat thick=3 finds=fen:0.006 interp=peat
+
+    phase marine from=100 to=400
+    flood soil=fen-clay thick=2
+
+    phase drained from=1650 to=1850
+    ditch shape=line axis=y width=5 depth=5 fill=ditch-silt
+    erode depth=1
+
+    phase modern from=1900 to=2020
+    topsoil soil=topsoil thick=2 finds=modern:0.004
+end
+
+# A wreck on the shore, dug at low tide: not an underwater excavation. A flat-bottomed sailing barge
+# in the Romano-Celtic tradition (oak planks, iron nails clenched over), stranded on the beach in the
+# late first century AD with a cargo of olive-oil amphorae and a few barrels: its hull sides (drawn
+# square, as such barges nearly were), the ballast in its bottom, the cargo in the hold, the crew's
+# things; the upper hull broken up and scattered, the sand over it; salvagers after the timbers and
+# the cargo; storms scouring the beach, a medieval fish weir's stakes, a storm beach of shingle, the
+# sand of today's beach.
+site opendorf-wreck
+    size 48 48 26
+    natural soil=clay-natural thick=4 noise=1
+    natural soil=beach-sand thick=3 noise=1
+
+    phase wreck from=60 to=120
+    building size=38..40,13..14 wall=hull-timber width=1 height=3 foundation=0 floor=ballast door=0 unit=house
+    layer soil=cargo area=inside thick=2 finds=wreck-cargo:0.15
+    layer soil=wreck-debris area=inside thick=1 finds=wreck-personal:0.06
+    collapse of=wood soil=wreck-debris reach=4 thick=1 keep=2 finds=wreck-cargo:0.02
+    flood soil=beach-sand thick=3 finds=wreck-personal:0.003 interp=marine-sand
+
+    phase salvage from=120 to=300
+    robbing of=wood fill=beach-sand share=0.4 finds=wreck-cargo:0.01
+    pits n=2 r=2..3 depth=3 fill=beach-sand kind=pit finds=wreck-cargo:0.02 where=inside
+
+    phase weir from=1100 to=1400
+    erode depth=2
+    postholes grid=3,99 r=1 depth=5 pipe=waterlogged-wood packing=beach-sand interp=weir-stake
+    flood soil=shingle thick=2 interp=storm-beach
+
+    phase modern from=1900 to=2020
+    flood soil=beach-sand thick=2 finds=modern:0.003 interp=marine-sand
+end

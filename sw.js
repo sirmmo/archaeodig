@@ -11,7 +11,7 @@ const BUILD = '__BUILD__';            // replaced with the commit id when deploy
 const PREFIX = 'archaeodig-';
 const CACHE = `${PREFIX}${BUILD}`;
 const ENGINE = ['browser.js', 'colour.js', 'coop.js', 'dating.js', 'draw.js', 'engine.js', 'export.js', 'fieldwork.js', 'geophysics.js', 'machines.js', 'missions.js', 'fingerprint.js', 'formation.js', 'game.js', 'glassbox.js', 'i18n.js', 'index.js', 'matrix.js', 'models.js', 'node.js', 'osm.js', 'params.js', 'realtime.js', 'record.js', 'render.js', 'report.js', 'rng.js', 'score.js', 'script.js', 'toml.js'].map((f) => `vendor/openstrata/src/${f}`);
-const GAME = ['fieldwork.toml', 'finds.toml', 'formation.gbx', 'game.toml', 'missions.toml', 'i18n/en.toml', 'i18n/it.toml', 'osm/suggested.json', 'params.toml', 'sites/bologna.sfp', 'sites/chance.sfp', 'sites/egypt.sfp', 'sites/generic.sfp', 'sites/marzabotto.sfp', 'sites/ppn.sfp', 'sites/processes.sfp', 'sites/terramare.sfp', 'soils.toml'].map((f) => `game/${f}`);
+const GAME = ['fieldwork.toml', 'finds.toml', 'formation.gbx', 'game.toml', 'missions.toml', 'i18n/en.toml', 'i18n/it.toml', 'osm/suggested.json', 'params.toml', 'sites/bologna.sfp', 'sites/chance.sfp', 'sites/egypt.sfp', 'sites/generic.sfp', 'sites/marzabotto.sfp', 'sites/opendorf.sfp', 'sites/ppn.sfp', 'sites/processes.sfp', 'sites/terramare.sfp', 'soils.toml'].map((f) => `game/${f}`);
 const ACHIEVEMENTS = ['archivio', 'in-posto', 'matrice', 'osm', 'primo-autore', 'primo-colpo', 'primo-reperto', 'pulito', 'rispetto', 'setaccio', 'tpq', 'tre-siti'].map((a) => `icons/achievements/${a}.png`);
 const CORE = [
   './', 'index.html', 'style.css', 'manifest.webmanifest', 'achievements.json',

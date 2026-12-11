@@ -2,7 +2,7 @@
 # finds are in their own files; the sites' histories are the formation scripts in sites/; GlassBox
 # rules (formation.gbx) spread the debris of a phase's life over the site while it is lived in.
 include = ["soils.toml", "finds.toml", "fieldwork.toml", "missions.toml"]
-scripts = ["formation.gbx", "sites/processes.sfp", "sites/terramare.sfp", "sites/marzabotto.sfp", "sites/bologna.sfp", "sites/ppn.sfp", "sites/egypt.sfp", "sites/generic.sfp", "sites/chance.sfp"]
+scripts = ["formation.gbx", "sites/processes.sfp", "sites/terramare.sfp", "sites/marzabotto.sfp", "sites/bologna.sfp", "sites/ppn.sfp", "sites/egypt.sfp", "sites/generic.sfp", "sites/opendorf.sfp", "sites/chance.sfp"]
 units = ["house", "hearth", "midden", "workshop", "street", "enclosure", "tomb", "well", "posthole", "kiln", "stable"]
 
 [game]
