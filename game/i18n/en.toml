@@ -320,6 +320,11 @@ tool_mark_tip = "Mark an anomaly with what you think it is"
 tool_machine_tip = "Tap the start and the end of a strip; strip spit by spit"
 sample_pottery = "Pottery spot date"
 sample_botany = "Archaeobotany"
+realm_back = "← Back to your realm"
+realm_back_tip = "Back to {realm}, in OpenDorf"
+realm_from = "From your OpenDorf realm: {realm}"
+realm_kept = "This dig's finds are waiting for your realm's museum, in Wunderkammer."
+opendorf_note = "The ruins on a tile of your OpenDorf realm. The site is invented, like the realm: the game generates its stratigraphy by simulating the history of a place of its kind. An imaginary reconstruction, not a real site."
 
 [kind]
 deposit = "Layer (deposit)"

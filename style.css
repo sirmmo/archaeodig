@@ -124,6 +124,10 @@ h2.sub { font-family: var(--serif); font-size: 1.4rem; margin: 1.6rem 0 0.6rem; 
 .site-chip b { font-family: var(--serif); font-size: 1.1rem; line-height: 1.1; }
 .site-chip small { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--terra-2); font-weight: 600; }
 .chip.score { background: #fff3dc; }
+/* The way back to an OpenDorf realm (js/opendorf.js): a link, drawn as a chip in the HUD and as a button on the report. */
+.chip.realm-link { color: var(--ink); text-decoration: none; background: #e9f1dc; }
+.chip.realm-link:hover { background: #f4faea; }
+.paper-realm { display: inline-flex; align-items: center; border: 1.5px solid #1a130d; border-radius: 8px; padding: 0.45em 0.95em; font-weight: 600; background: #e9f1dc; color: var(--ink); text-decoration: none; box-shadow: 0 2px 0 #1a130d; margin-left: auto; }
 .hud-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 0.4rem 0.5rem calc(0.5rem + var(--safe-b)); display: flex; flex-direction: column; gap: 0.4rem; align-items: center; pointer-events: none; }
 .hud-bottom > * { pointer-events: auto; }
 .tools { display: flex; gap: 0.35rem; background: rgba(43, 33, 24, 0.88); padding: 0.35rem; border-radius: 14px; box-shadow: var(--shadow); }

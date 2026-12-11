@@ -320,6 +320,11 @@ tool_mark_tip = "Segna un'anomalia con quello che pensi che sia"
 tool_machine_tip = "Tocca l'inizio e la fine di una fascia; scotica una passata alla volta"
 sample_pottery = "Datazione della ceramica"
 sample_botany = "Archeobotanica"
+realm_back = "← Torna al tuo regno"
+realm_back_tip = "Torna a {realm}, in OpenDorf"
+realm_from = "Dal tuo regno di OpenDorf: {realm}"
+realm_kept = "I reperti di questo scavo aspettano il museo del tuo regno, nella Wunderkammer."
+opendorf_note = "Le rovine di una casella del tuo regno di OpenDorf. Il sito è inventato, come il regno: la stratigrafia la genera il gioco simulando la storia di un luogo di questo tipo. Una ricostruzione immaginaria, non un sito reale."
 
 [kind]
 deposit = "Strato (deposito)"

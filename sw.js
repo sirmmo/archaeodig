@@ -15,7 +15,7 @@ const GAME = ['fieldwork.toml', 'finds.toml', 'formation.gbx', 'game.toml', 'mis
 const ACHIEVEMENTS = ['archivio', 'in-posto', 'matrice', 'osm', 'primo-autore', 'primo-colpo', 'primo-reperto', 'pulito', 'rispetto', 'setaccio', 'tpq', 'tre-siti'].map((a) => `icons/achievements/${a}.png`);
 const CORE = [
   './', 'index.html', 'style.css', 'manifest.webmanifest', 'achievements.json',
-  'js/main.js', 'js/app.js', 'js/panels.js', 'js/fieldwork.js', 'js/career.js', 'js/paper.js', 'js/osmui.js', 'js/net.js', 'js/sound.js', 'js/achievements.js', 'js/install.js', 'js/wavedash.js',
+  'js/main.js', 'js/app.js', 'js/panels.js', 'js/fieldwork.js', 'js/career.js', 'js/paper.js', 'js/osmui.js', 'js/opendorf.js', 'js/net.js', 'js/sound.js', 'js/achievements.js', 'js/install.js', 'js/wavedash.js',
   'textures/atlas.png', 'data/world/world-110m.json', 'data/world/europe-50m.json',
   'fonts/newsreader.woff2', 'fonts/newsreader-italic.woff2', 'fonts/courier-prime-400.woff2', 'fonts/courier-prime-700.woff2',
   'fonts/barlow-condensed-500.woff2', 'fonts/barlow-condensed-600.woff2', 'fonts/barlow-condensed-700.woff2',

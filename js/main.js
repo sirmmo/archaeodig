@@ -14,6 +14,7 @@ import { setupOsm } from './osmui.js';
 import { setupOnline } from './net.js';
 import { FIELD_TOOLS, FIELD_ICONS, fieldTools, fieldFunded, fieldTap, fieldAfter, syncAll, renderBar, drawPreview, syncMachines, stripRun, fw } from './fieldwork.js';
 import { showCareer } from './career.js';
+import { parseLink, metaOf, sameDig, safeBack, writeDig, hash as odHash } from './opendorf.js';
 
 const HAND = ['mattock', 'shovel', 'trowel', 'brush'];
 /** The tools on the bar: the hand tools, then the fieldwork the dig's toggles allow. */
@@ -46,7 +47,10 @@ async function boot() {
   if (params.get('room')) { showScreen('online'); $('#on-code').value = params.get('room'); }
   window.WavedashHook?.ready();
   // A hook for tests and scripts: the engine, the dig, the view.
-  window.__archaeodig = { app, act: (c) => doCmd(c), start: startDig, showScreen, tap: digAt, openPanel, endSeason, fw, setTool: (id) => { app.tool = id; renderTools(); drawPreview(); syncMachines(); }, career: showCareer, fieldTap, stripLine: (a, b, assist, one) => { fw.line = { a, b }; fw.running = false; drawPreview(); stripRun(assist, one); } };
+  window.__archaeodig = { app, act: (c) => doCmd(c), start: startDig, showScreen, tap: digAt, openPanel, endSeason, fw, setTool: (id) => { app.tool = id; renderTools(); drawPreview(); syncMachines(); }, career: showCareer, fieldTap, stripLine: (a, b, assist, one) => { fw.line = { a, b }; fw.running = false; drawPreview(); stripRun(assist, one); }, handoff: () => handoffNow() };
+  // From OpenDorf: straight into the dig of the ruins on the player's tile (js/opendorf.js).
+  const od = params.get('room') ? null : parseLink(params);
+  if (od) await startOpenDorf(od);
 }
 
 function setLang(lang) {
@@ -199,10 +203,66 @@ function save() {
   if (app.coop || !app.st) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { store.set('save', app.E.save(app.st)); $('#btn-resume').hidden = false; }, 400);
+  handoffSoon();
+}
+
+// ---------------------------------------------------------------------------------------------
+// OpenDorf: a link from a tile of the player's realm opens its ruins' dig (resumed if it is the
+// dig in the save), with the way back to the realm; its finds are handed on to Wunderkammer, on the
+// same origin, through localStorage (js/opendorf.js has the rules and the store's shape).
+async function startOpenDorf(link) {
+  const meta = metaOf(link, { name: t(`opendorf.${link.kind}`), note: `${t(`opendorf.${link.kind}_note`)} ${t('ui.opendorf_note')}` });
+  const s = store.get('save');
+  if (sameDig(s, link) && !app.E.canLoad(s)) {
+    $('#loading').hidden = false;
+    await new Promise((r) => setTimeout(r, 30));
+    try {
+      app.coop = null; app.seat = 0;
+      const st = app.E.load(s);
+      st.meta = { ...st.meta, ...meta };   // the same dig (the same id); the names and the way back as the link has them now
+      await enterDig(st);
+      save();
+      $('#loading').hidden = true;
+      return;
+    } catch (e) { console.error(e); $('#loading').hidden = true; }
+  }
+  await startDig({ site: link.site, meta, seed: link.seed, preset: 'light' });
+}
+
+/** The dig's finds, as the Wunderkammer collection the export makes, into the hand-off (a few seconds after the last change). */
+let handoffTimer = 0;
+let handoffSig = '';
+const fromOpenDorf = (st) => !!(st && st.meta?.from === 'opendorf' && st.meta.realm && !st.shared && !app.coop);
+function handoffSoon() {
+  if (!fromOpenDorf(app.st)) return;
+  clearTimeout(handoffTimer);
+  handoffTimer = setTimeout(() => { handoffNow().catch((e) => console.warn('opendorf hand-off:', e)); }, 3000);
+}
+async function handoffNow() {
+  const st = app.st;
+  if (!fromOpenDorf(st)) return null;
+  const kept = st.finds.filter((f) => !f.human);
+  if (!kept.length) return null;
+  const images = {};
+  for (const f of kept) images[f.n] = await thumb(f.type);
+  if (st !== app.st) return null;
+  const col = app.E.collection(st, { images, lang: app.lang, generator: 'ArchaeoDig 0.1.0' });
+  const sig = odHash(JSON.stringify(col.works.map(({ image, ...w }) => w)) + col.title);
+  if (sig === handoffSig) return null;
+  const m = st.meta;
+  let r = { ok: false, error: 'no-storage' };
+  try { r = writeDig(localStorage, { realm: m.realm, realmName: m.realmName, back: m.back, dig: st.seed, kind: m.site, name: m.name, collection: col }); } catch (e) { console.warn(e); }
+  if (r.ok) {
+    if (!handoffSig) toast(t('ui.realm_kept'), false, 4200);
+    handoffSig = sig;
+  } else console.warn('opendorf hand-off not kept:', r.error);
+  return r;
 }
 
 async function enterDig(st) {
   app.st = st;
+  handoffSig = '';
+  clearTimeout(handoffTimer);
   const img = await loadAtlas();
   if (!app.view) {
     app.view = createView(THREE, $('#scene'), { atlas: img, slots: SLOTS, sky: '#cfe0e8', particles: st.toggles.particles !== false, outline: st.toggles.outlines !== false });
@@ -270,7 +330,9 @@ export function updateHud() {
   if (!st) return;
   const rec = app.E.record(st, { lang: app.lang });
   $('#site-name').textContent = rec.site.name;
-  $('#site-chip').onclick = () => ask(`<h3>${rec.site.name}</h3><p>${rec.site.note || ''}</p><p><i>${rec.site.kind === 'osm' ? t('ui.osm_note') : t('ui.fictional_note')}</i></p>${linksOf(rec.site)}`);
+  const realm = st.meta?.from === 'opendorf' && st.meta.realmName ? `<p><b>${esc(t('ui.realm_from', { realm: st.meta.realmName }))}</b></p>` : '';
+  $('#site-chip').onclick = () => ask(`<h3>${esc(rec.site.name)}</h3>${realm}<p>${esc(rec.site.note || '')}</p><p><i>${rec.site.kind === 'osm' ? t('ui.osm_note') : t('ui.fictional_note')}</i></p>${linksOf(rec.site)}`);
+  syncRealmLinks();
   const m = Math.round(st.minutes);
   const day = Math.floor(m / 480) + 1; const mins = (m % 480) + 8 * 60;
   $('#clock').textContent = `${t('ui.time', { d: day, h: `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}` })}${st.grant ? ` / ${st.grant.days}` : ''}`;
@@ -281,6 +343,19 @@ export function updateHud() {
   $('#btn-menu').onclick = () => { if (app.coop) app.coop.leave(); app.coop = null; showScreen('title'); $('#btn-resume').hidden = !store.get('save'); };
   renderTools();
 }
+/** The way back to the OpenDorf realm, in the HUD and on the report, when the dig came from one. */
+export function syncRealmLinks() {
+  const m = app.st?.meta;
+  const back = m?.from === 'opendorf' ? safeBack(m.back) : '';
+  for (const a of $$('[data-realm-link]')) {
+    a.hidden = !back;
+    if (!back) { a.removeAttribute('href'); continue; }
+    a.href = back;
+    a.textContent = t('ui.realm_back');
+    a.title = t('ui.realm_back_tip', { realm: m.realmName || 'OpenDorf' });
+  }
+}
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 function linksOf(site) {
   const place = app.st.place ? app.E.G.places[app.st.place] : null;
   const wp = place?.wikipedia ? named(place.wikipedia) : app.st.meta?.wikipedia;

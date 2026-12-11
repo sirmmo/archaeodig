@@ -33,3 +33,28 @@ test('a find register goes into Wunderkammer', { skip: !here && 'no Wunderkammer
     void S;
   }
 });
+
+test('the finds of OpenDorf\'s digs (a harbour, a fen, a wreck) go into Wunderkammer, every one in its vocabulary', { skip: !here && 'no Wunderkammer checkout beside this one' }, async () => {
+  const { parseCollection } = await import(`${wk}js/finds.js`);
+  const { engineFromDir } = await import(`${wk}vendor/opencurator/src/node.js`);
+  const { parseLink, metaOf } = await import('../js/opendorf.js');
+  const W = (await engineFromDir(`${wk}game/`)).world;
+  const E = await engine();
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const seen = new Set();
+  for (const kind of ['harbour', 'fen', 'wreck', 'villa']) {
+    const l = parseLink(`?from=opendorf&site=${kind}&seed=wk-${kind}&name=Rovine&realm=wk&realmName=Regno`);
+    const st = E.newDig({ site: l.site, seed: l.seed, preset: 'light', meta: metaOf(l) });
+    digBlock(E, st, [4, 4, 91, 91], 'shovel', 40);
+    const images = Object.fromEntries(st.finds.map((f) => [f.n, png]));
+    const col = E.collection(st, { images, lang: 'en', generator: 'ArchaeoDig 0.1.0' });
+    const { collection, errors, warnings } = parseCollection(JSON.stringify(col), W);
+    assert.deepEqual(errors, [], kind);
+    const kept = new Set(collection.works.map((w) => w.id));
+    for (const w of col.works) {
+      seen.add(w.excavation.category);
+      if (!kept.has(w.id)) assert.ok(w.year_end > 1750, `${kind}: ${w.title} dropped: ${JSON.stringify(warnings.filter((x) => x.id === w.id))}`);
+    }
+  }
+  assert.ok(seen.has('organic') && seen.has('shell'), [...seen].join());
+});
