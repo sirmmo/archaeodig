@@ -166,3 +166,97 @@ export function writeDig(storage, e, now = new Date().toISOString(), limits = HA
     }
   }
 }
+
+// ---------------------------------------------------------------------------------------------
+// OpenDorf's digs have save slots of their own, apart from the player's own dig (`archaeodig.save`),
+// which a link from OpenDorf never touches. An index, `opendorf.digs`:
+//   { v: 1, digs: { "<site>|<dig seed>": { site, seed, kind, name, realm, realmName, back, updated } } }
+// and each dig's save under `opendorf.dig.<hash of site|seed>`. At most DIG_SLOTS digs, the oldest
+// dropped (its finds in the hand-off stay).
+
+export const DIG_INDEX_KEY = 'opendorf.digs';
+export const DIG_SLOTS = 6;
+/** The player's own save, which these functions never write nor drop (only migrateOwnSave moves an OpenDorf dig out of it). */
+export const OWN_SAVE_KEY = 'archaeodig.save';
+export const digKey = (site, seed) => `${site}|${seed}`;
+export const digDataKey = (site, seed) => `opendorf.dig.${hash(digKey(site, seed))}`;
+
+/** The index of OpenDorf's dig saves (or an empty one). */
+export function readDigIndex(storage = globalThis.localStorage) {
+  try {
+    const d = JSON.parse(storage?.getItem(DIG_INDEX_KEY) || 'null');
+    if (d && d.v === 1 && isObj(d.digs)) return d;
+  } catch { /* unreadable: start afresh */ }
+  return { v: 1, digs: {} };
+}
+
+/** OpenDorf's dig saves, newest first: [{ key, site, seed, kind, name, realm, realmName, back, updated }]. */
+export function listDigs(storage = globalThis.localStorage) {
+  return Object.entries(readDigIndex(storage).digs).filter(([, d]) => isObj(d) && d.site && d.seed !== undefined)
+    .sort(newest).map(([key, d]) => ({ key, ...d, back: safeBack(d.back) }));
+}
+
+/** An OpenDorf dig's own save, or null. */
+export function loadDigSave(storage, site, seed) {
+  try { return JSON.parse(storage?.getItem(digDataKey(site, seed)) || 'null'); } catch { return null; }
+}
+
+/** The index and the slots without one dig (its save removed; the hand-off is not touched). */
+function forget(storage, index, key) {
+  const d = index.digs[key];
+  if (d) { try { storage.removeItem(digDataKey(d.site, d.seed)); } catch { /* nothing */ } }
+  return { v: 1, digs: Object.fromEntries(Object.entries(index.digs).filter(([k]) => k !== key)) };
+}
+
+/**
+ * Keeps an OpenDorf dig's save (E.save(st), its meta from OpenDorf) in its own slot, never the
+ * player's: the index updated, the oldest OpenDorf digs beyond DIG_SLOTS dropped. When the browser
+ * refuses (its storage is full), the oldest other OpenDorf dig is dropped and it tries once more.
+ * Returns { ok, dropped: [keys] } or { ok: false, error }.
+ */
+export function saveDig(storage, save, now = new Date().toISOString(), slots = DIG_SLOTS) {
+  const m = save?.meta;
+  if (!save || !m || m.from !== 'opendorf' || !save.site || save.seed === undefined) return { ok: false, error: 'not-opendorf' };
+  const key = digKey(save.site, save.seed);
+  let index = readDigIndex(storage);
+  const entry = { site: save.site, seed: String(save.seed), kind: m.site || '', name: m.name || '', realm: m.realm || '', realmName: m.realmName || '', back: m.back || '', updated: now };
+  const dropped = [];
+  const others = () => Object.entries(index.digs).filter(([k]) => k !== key).sort(newest);
+  while (others().length > slots - 1) { const [k] = others().pop(); index = forget(storage, index, k); dropped.push(k); }
+  const text = JSON.stringify(save);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      storage.setItem(digDataKey(save.site, save.seed), text);
+      index = { v: 1, digs: Object.fromEntries([[key, entry], ...others()]) };
+      storage.setItem(DIG_INDEX_KEY, JSON.stringify(index));
+      return { ok: true, dropped };
+    } catch {
+      const rest = others();
+      if (attempt >= 1 || !rest.length) return { ok: false, error: 'quota' };
+      const [k] = rest.pop();
+      index = forget(storage, index, k);
+      try { storage.setItem(DIG_INDEX_KEY, JSON.stringify(index)); } catch { /* the next write says */ }
+      dropped.push(k);
+    }
+  }
+}
+
+/** Removes an OpenDorf dig's slot (an unreadable save). */
+export function dropDig(storage, site, seed) {
+  const index = forget(storage, readDigIndex(storage), digKey(site, seed));
+  try { storage.setItem(DIG_INDEX_KEY, JSON.stringify(index)); } catch { /* nothing */ }
+}
+
+/**
+ * The player's slot holding an OpenDorf dig (saved there before OpenDorf's digs had slots of their
+ * own): moved into its OpenDorf slot, and the player's slot freed, only once it is kept there.
+ * Returns true when it moved one.
+ */
+export function migrateOwnSave(storage = globalThis.localStorage, now = new Date().toISOString()) {
+  let s = null;
+  try { s = JSON.parse(storage.getItem(OWN_SAVE_KEY) || 'null'); } catch { return false; }
+  if (!s || s.meta?.from !== 'opendorf') return false;
+  if (!saveDig(storage, s, now).ok) return false;
+  try { storage.removeItem(OWN_SAVE_KEY); } catch { return false; }
+  return true;
+}

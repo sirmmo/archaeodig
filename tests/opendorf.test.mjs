@@ -7,6 +7,7 @@ import { engine, digBlock } from './load.mjs';
 import {
   SITE_OF, KINDS, kindOf, siteOf, parseLink, safeBack, cleanText, metaOf, sameDig, hash,
   HANDOFF_KEY, HANDOFF_LIMITS, readHandoff, putDig, dropOldest, writeDig,
+  DIG_INDEX_KEY, DIG_SLOTS, OWN_SAVE_KEY, digDataKey, readDigIndex, listDigs, loadDigSave, saveDig, dropDig, migrateOwnSave,
 } from '../js/opendorf.js';
 
 const E = await engine();
@@ -220,4 +221,117 @@ test('the hand-off is bounded: 12 digs a realm, 8 realms, the oldest dropped; a 
   assert.deepEqual(writeDig(tiny, entry('a', 'a1'), at(1)), { ok: false, error: 'quota' });
   const full = { getItem: () => null, setItem: () => { throw new Error('SecurityError'); } };
   assert.deepEqual(writeDig(full, entry('a', 'a1')), { ok: false, error: 'quota' });
+});
+
+/** A storage holding at most `max` characters in all, as a browser's does. */
+const budget = (max = Infinity) => {
+  const m = new Map();
+  const size = () => [...m.values()].reduce((k, v) => k + v.length, 0);
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => { const old = m.get(k)?.length || 0; if (size() - old + String(v).length > max) throw new Error('QuotaExceededError'); m.set(k, String(v)); },
+    removeItem: (k) => m.delete(k), m,
+  };
+};
+/** A dig from an OpenDorf link, dug a little; its save. */
+const odDig = (kind, seed, strokes = 3) => {
+  const l = link({ ...base, site: kind, seed, name: `Rovine ${seed}` });
+  const st = E.newDig({ site: l.site, seed: l.seed, preset: 'light', meta: metaOf(l) });
+  const S = E.site(st);
+  digBlock(E, st, [40, 40, 40 + strokes, 41], 'shovel', 2);
+  void S;
+  return { l, st, save: JSON.parse(JSON.stringify(E.save(st))) };
+};
+
+test('OpenDorf\'s digs keep slots of their own: the player\'s own dig is never touched, two ruins two digs', () => {
+  const mem = budget();
+  // The player's own dig, in the player's slot.
+  const own = E.newDig({ place: 'terramare', seed: 'mine', preset: 'light' });
+  digBlock(E, own, [30, 30, 34, 34], 'shovel', 2);
+  const ownText = JSON.stringify(E.save(own));
+  mem.setItem(OWN_SAVE_KEY, ownText);
+  // Two ruins of the realm, opened from OpenDorf and saved.
+  const a = odDig('harbour', 'myrealm-1--2');
+  const b = odDig('wreck', 'myrealm-2--2', 6);
+  assert.equal(saveDig(mem, a.save, at(1)).ok, true);
+  assert.equal(saveDig(mem, b.save, at(2)).ok, true);
+  assert.equal(mem.getItem(OWN_SAVE_KEY), ownText, 'the player\'s own dig, as it was');
+  assert.deepEqual(E.load(JSON.parse(mem.getItem(OWN_SAVE_KEY))).cmds.length, own.cmds.length);
+  // Each resumable from its own slot, the same dig.
+  const la = loadDigSave(mem, a.l.site, a.l.seed);
+  const lb = loadDigSave(mem, b.l.site, b.l.seed);
+  assert.ok(sameDig(la, a.l) && sameDig(lb, b.l));
+  assert.equal(E.load(la).cmds.length, a.st.cmds.length);
+  assert.equal(E.load(lb).cmds.length, b.st.cmds.length);
+  assert.notEqual(digDataKey(a.l.site, a.l.seed), digDataKey(b.l.site, b.l.seed));
+  assert.equal(loadDigSave(mem, 'opendorf-fen', 'myrealm-1--2'), null, 'another kind of ruin on the same tile is another dig');
+  // The title's list: newest first, with names, realm and the way back.
+  assert.deepEqual(listDigs(mem).map((d) => [d.site, d.seed, d.kind, d.name, d.realmName, d.back, d.updated]), [
+    ['opendorf-wreck', 'myrealm-2--2', 'wreck', 'Rovine myrealm-2--2', 'Vallombrosa', base.back, at(2)],
+    ['opendorf-harbour', 'myrealm-1--2', 'harbour', 'Rovine myrealm-1--2', 'Vallombrosa', base.back, at(1)],
+  ]);
+  // Saving the same dig again replaces its slot.
+  saveDig(mem, a.save, at(3));
+  assert.equal(Object.keys(readDigIndex(mem).digs).length, 2);
+  assert.equal(listDigs(mem)[0].seed, 'myrealm-1--2');
+  // Only OpenDorf's digs go there.
+  assert.equal(saveDig(mem, JSON.parse(ownText)).ok, false);
+  dropDig(mem, a.l.site, a.l.seed);
+  assert.equal(loadDigSave(mem, a.l.site, a.l.seed), null);
+  assert.equal(listDigs(mem).length, 1);
+});
+
+test('the OpenDorf slots are bounded: the oldest dig goes, its finds in the hand-off stay; a full storage never drops the player\'s dig', () => {
+  const mem = budget();
+  mem.setItem(OWN_SAVE_KEY, '{"own":true}');
+  const { save } = odDig('fen', 'r-0-0', 1);
+  const as = (seed, name) => ({ ...save, seed, meta: { ...save.meta, name } });
+  writeDig(mem, entry(base.realm, 'r-0-0'), at(0));
+  for (let i = 0; i < DIG_SLOTS + 2; i++) assert.equal(saveDig(mem, as(`r-${i}-0`, `D${i}`), at(i)).ok, true);
+  const seeds = listDigs(mem).map((d) => d.seed);
+  assert.equal(seeds.length, DIG_SLOTS);
+  assert.ok(!seeds.includes('r-0-0') && !seeds.includes('r-1-0') && seeds.includes(`r-${DIG_SLOTS + 1}-0`), seeds.join());
+  assert.equal(mem.getItem(digDataKey(save.site, 'r-0-0')), null, 'its save removed');
+  assert.ok(readHandoff(mem).realms[base.realm].digs['r-0-0'], 'its finds still handed on');
+  assert.equal(mem.getItem(OWN_SAVE_KEY), '{"own":true}');
+  // A storage that is full: the oldest OpenDorf dig goes, once; the player's dig stays.
+  const one = JSON.stringify(as('q-0-0', 'Q')).length;
+  const tight = budget(one * 2 + 1500);
+  tight.setItem(OWN_SAVE_KEY, 'x'.repeat(one));
+  assert.equal(saveDig(tight, as('q-0-0', 'Q0'), at(1)).ok, true);
+  const r = saveDig(tight, as('q-1-0', 'Q1'), at(2));
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.dropped, [`${save.site}|q-0-0`]);
+  assert.deepEqual(listDigs(tight).map((d) => d.seed), ['q-1-0']);
+  assert.equal(tight.getItem(OWN_SAVE_KEY).length, one);
+  // Nothing to drop and no room: it says so, and the player's dig stays.
+  const none = budget(one + 10);
+  none.setItem(OWN_SAVE_KEY, 'x'.repeat(20));
+  assert.deepEqual(saveDig(none, as('z-0-0', 'Z'), at(1)), { ok: false, error: 'quota' });
+  assert.equal(none.getItem(OWN_SAVE_KEY), 'x'.repeat(20));
+});
+
+test('an OpenDorf dig left in the player\'s slot by an older version moves to its own slot, freeing the player\'s', () => {
+  const mem = budget();
+  const { l, save } = odDig('wreck', 'old-1-1', 4);
+  mem.setItem(OWN_SAVE_KEY, JSON.stringify(save));
+  assert.equal(migrateOwnSave(mem, at(5)), true);
+  assert.equal(mem.getItem(OWN_SAVE_KEY), null);
+  assert.deepEqual(loadDigSave(mem, l.site, l.seed), save);
+  assert.equal(listDigs(mem)[0].updated, at(5));
+  // The player's own dig stays where it is; nothing, nothing.
+  const own = JSON.stringify(E.save(E.newDig({ place: 'bologna', seed: 'b', preset: 'light' })));
+  mem.setItem(OWN_SAVE_KEY, own);
+  assert.equal(migrateOwnSave(mem), false);
+  assert.equal(mem.getItem(OWN_SAVE_KEY), own);
+  mem.removeItem(OWN_SAVE_KEY);
+  assert.equal(migrateOwnSave(mem), false);
+  mem.setItem(OWN_SAVE_KEY, '{broken');
+  assert.equal(migrateOwnSave(mem), false);
+  // No room for it: it stays in the player's slot rather than be lost.
+  const full = budget(JSON.stringify(save).length + 5);
+  full.setItem(OWN_SAVE_KEY, JSON.stringify(save));
+  assert.equal(migrateOwnSave(full), false);
+  assert.deepEqual(JSON.parse(full.getItem(OWN_SAVE_KEY)), save);
+  assert.equal(DIG_INDEX_KEY, 'opendorf.digs');
 });

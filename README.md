@@ -175,8 +175,14 @@ https://ingmmo.com/archaeodig/?from=opendorf&site=<kind>&seed=<dig seed>&name=<s
 - `name`, `realmName`: plain text, at most 60 characters, shown escaped. `back`: only an http(s)
   URL is taken, else ignored.
 
-The dig starts at once, in **Light**, or is resumed when the save is that same dig (the same site
-and seed, from OpenDorf). It is marked as OpenStreetMap's are (`meta.kind = 'opendorf'`, with the
+The dig starts at once, in **Light**, or is resumed from its own save. OpenDorf's digs have save
+slots of their own (localStorage `opendorf.digs`, an index, and `opendorf.dig.<hash>`, one save
+each, keyed by the site and the dig seed): a link from OpenDorf never touches the player's own dig,
+which *Continua lo scavo* still resumes. At most 6 OpenDorf digs are kept, the oldest dropped (its
+finds stay handed on); when the browser's storage is full the oldest OpenDorf dig goes and it tries
+once more, never the player's own save. The title page lists them, *Scavi da OpenDorf* (*OpenDorf
+digs*), with the site's and the realm's names and the date, each to resume. An OpenDorf dig left in
+the player's slot by an older version moves to its own slot when the game starts. It is marked as OpenStreetMap's are (`meta.kind = 'opendorf'`, with the
 realm, its name and the way back): the site's card and the report say it is an imaginary
 reconstruction. A **Back to your realm** link (*Torna al tuo regno*) sits in the HUD and on the
 report when `back` was given.

@@ -325,6 +325,7 @@ realm_back_tip = "Torna a {realm}, in OpenDorf"
 realm_from = "Dal tuo regno di OpenDorf: {realm}"
 realm_kept = "I reperti di questo scavo aspettano il museo del tuo regno, nella Wunderkammer."
 opendorf_note = "Le rovine di una casella del tuo regno di OpenDorf. Il sito è inventato, come il regno: la stratigrafia la genera il gioco simulando la storia di un luogo di questo tipo. Una ricostruzione immaginaria, non un sito reale."
+od_digs = "Scavi da OpenDorf"
 
 [kind]
 deposit = "Strato (deposito)"

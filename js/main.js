@@ -14,7 +14,7 @@ import { setupOsm } from './osmui.js';
 import { setupOnline } from './net.js';
 import { FIELD_TOOLS, FIELD_ICONS, fieldTools, fieldFunded, fieldTap, fieldAfter, syncAll, renderBar, drawPreview, syncMachines, stripRun, fw } from './fieldwork.js';
 import { showCareer } from './career.js';
-import { parseLink, metaOf, sameDig, safeBack, writeDig, hash as odHash } from './opendorf.js';
+import { parseLink, metaOf, sameDig, safeBack, writeDig, hash as odHash, saveDig, loadDigSave, listDigs, dropDig, migrateOwnSave } from './opendorf.js';
 
 const HAND = ['mattock', 'shovel', 'trowel', 'brush'];
 /** The tools on the bar: the hand tools, then the fieldwork the dig's toggles allow. */
@@ -35,6 +35,8 @@ async function boot() {
   app.lang = store.get('lang', (navigator.language || 'it').startsWith('it') ? 'it' : 'en');
   app.E = await engineFromUrl(new URL('game/', location.href));
   window.WavedashHook?.progress(0.6);
+  // An OpenDorf dig left in the player's own slot by an older version goes to its own slot.
+  try { migrateOwnSave(localStorage); } catch (e) { console.warn(e); }
   setLang(app.lang);
   app.ach = trackAchievements(() => window.openachievements);
   window.achText = (v) => (app.tr?.has(`ach.${v.id}.title`) ? { title: t(`ach.${v.id}.title`), description: t(`ach.${v.id}.desc`) } : null);
@@ -61,13 +63,14 @@ function setLang(lang) {
   for (const e of $$('[data-t]')) e.textContent = t(e.dataset.t);
   if ($('#sites')) renderSites();
   if ($('#presets')) renderPresets();
+  if ($('#od-digs')) renderOpenDorfDigs();
   if (app.st) { renderTools(); renderTabs(); updateHud(); refreshPanel(); }
 }
 
 export function showScreen(id) {
   for (const s of $$('.screen')) s.hidden = s.id !== id;
   if (id !== 'dig') app.view?.stop(); else app.view?.start();
-  if (id === 'title') titleLoop.start(); else titleLoop.stop();
+  if (id === 'title') { titleLoop.start(); renderOpenDorfDigs(); } else titleLoop.stop();
 }
 
 function wireTitle() {
@@ -202,7 +205,13 @@ let saveTimer = 0;
 function save() {
   if (app.coop || !app.st) return;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => { store.set('save', app.E.save(app.st)); $('#btn-resume').hidden = false; }, 400);
+  saveTimer = setTimeout(() => {
+    const st = app.st;
+    if (!st) return;
+    // An OpenDorf dig keeps its own slot; the player's own dig, the player's slot (never touched by OpenDorf's).
+    if (st.meta?.from === 'opendorf') { const r = saveDig(localStorage, app.E.save(st)); if (!r.ok) console.warn('opendorf dig not saved:', r.error); return; }
+    store.set('save', app.E.save(st)); $('#btn-resume').hidden = false;
+  }, 400);
   handoffSoon();
 }
 
@@ -212,7 +221,7 @@ function save() {
 // same origin, through localStorage (js/opendorf.js has the rules and the store's shape).
 async function startOpenDorf(link) {
   const meta = metaOf(link, { name: t(`opendorf.${link.kind}`), note: `${t(`opendorf.${link.kind}_note`)} ${t('ui.opendorf_note')}` });
-  const s = store.get('save');
+  const s = loadDigSave(localStorage, link.site, link.seed);
   if (sameDig(s, link) && !app.E.canLoad(s)) {
     $('#loading').hidden = false;
     await new Promise((r) => setTimeout(r, 30));
@@ -227,6 +236,31 @@ async function startOpenDorf(link) {
     } catch (e) { console.error(e); $('#loading').hidden = true; }
   }
   await startDig({ site: link.site, meta, seed: link.seed, preset: 'light' });
+}
+
+/** The title's list of OpenDorf's digs, each resumed from its own slot. */
+function renderOpenDorfDigs() {
+  const box = $('#od-digs');
+  if (!box || !app.E) return;
+  let digs = [];
+  try { digs = listDigs(localStorage); } catch { digs = []; }
+  box.hidden = !digs.length;
+  const list = $('#od-digs-list');
+  list.replaceChildren(...digs.map((d) => {
+    const when = new Date(d.updated);
+    const date = Number.isNaN(when.getTime()) ? '' : when.toLocaleDateString(app.lang === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    return h('button', { class: 'od-dig', onclick: () => resumeOpenDorf(d) },
+      h('b', {}, d.name || t(`opendorf.${d.kind}`)), h('small', {}, [d.realmName || d.realm, date].filter(Boolean).join(' · ')));
+  }));
+}
+async function resumeOpenDorf(d) {
+  const s = loadDigSave(localStorage, d.site, d.seed);
+  const why = s ? app.E.canLoad(s) : 'bad-save';
+  if (why) { toast(t(why === 'old-grid' ? 'ui.save_old_grid' : 'ui.save_unreadable'), true, 8000); dropDig(localStorage, d.site, d.seed); renderOpenDorfDigs(); return; }
+  $('#loading').hidden = false;
+  await new Promise((r) => setTimeout(r, 30));
+  try { app.coop = null; app.seat = 0; await enterDig(app.E.load(s)); } catch (e) { console.error(e); toast(String(e.message || e), true, 5000); }
+  $('#loading').hidden = true;
 }
 
 /** The dig's finds, as the Wunderkammer collection the export makes, into the hand-off (a few seconds after the last change). */

@@ -63,6 +63,13 @@ textarea { font-family: var(--mono); width: 100%; min-height: 5em; resize: verti
 .tagline { margin: 0.4em 0 0; font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: var(--ink-2); }
 .menu { display: flex; flex-direction: column; gap: 0.7rem; align-items: stretch; width: min(360px, 88vw); }
 .menu .row { display: flex; gap: 0.5rem; }
+/* OpenDorf's digs, each in its own slot (js/opendorf.js): resumed from the title. */
+.od-digs { background: rgba(244, 236, 219, 0.94); border: 1.5px solid var(--ink); border-radius: 8px; padding: 0.45rem 0.55rem 0.55rem; box-shadow: 0 2px 0 var(--ink); }
+.od-digs h3 { margin: 0 0 0.35rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--terra-2); }
+.od-digs-list { display: flex; flex-direction: column; gap: 0.35rem; max-height: 11.5rem; overflow-y: auto; }
+.od-dig { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 0.3em 0.7em; background: #fffaf0; }
+.od-dig b { font-family: var(--serif); font-size: 1rem; line-height: 1.15; }
+.od-dig small { font-size: 0.78rem; color: #6b5a48; font-weight: 500; }
 .menu .row button { flex: 1; font-size: 0.95rem; white-space: nowrap; padding-inline: 0.5em; }
 .credits { color: #cdbb9b; font-size: 0.85rem; margin: 0; }
 .credits a { color: #e8c99a; }
